@@ -10,6 +10,12 @@ Plan a print, review filament and drying settings, manage the local library and 
 
 Download the source and open [demo/index.html](demo/index.html) in a browser with the adjacent `dist` folder. No server or login is required. Try the switches in the toolbar to change hardware, theme and language. This simulator uses fictional data in memory. Selecting a file uses its name and size with simulated metadata. It has no connection to a printer or to Home Assistant. Changing the demo settings resets the simulation.
 
+## Install through Marketplace (HACS)
+
+In **Settings → Marketplace**, connect GitHub and add `mancioshell/anycubic-print-manager-card` as a custom dashboard repository. Open **Anycubic Print Manager Card**, enable beta versions if needed, select the tagged beta and download it. Install the companion integration first. Reload the browser and select the Print Manager sensor in the card editor. In storage mode the resource is registered automatically.
+
+Use only one installation method. This repository is available as a custom source. An automatic catalog listing is separate.
+
 ## Install from source
 
 1. Set up [Anycubic Print Manager](https://github.com/mancioshell/ha-anycubic-print-manager) first. Use a Home Assistant 2026.12+ administrator account. Check that the selected printer has a Print Manager sensor with `apm_api: 1`.
@@ -21,7 +27,7 @@ type: custom:anycubic-print-manager-card
 entity: sensor.example_print_manager
 ```
 
-The repository includes Marketplace dashboard metadata and a prebuilt module. Catalog listing and validation are separate from this preview. The [dashboard packaging guide](https://contributors.home-assistant.io/marketplace/guides/dashboard/) explains the distribution layout.
+The [dashboard packaging guide](https://contributors.home-assistant.io/marketplace/guides/dashboard/) explains the distribution layout.
 
 ## What changes with your hardware
 

@@ -4,6 +4,12 @@
 
 Apri `demo/index.html` dalla cartella estratta mantenendo la directory `dist` al suo posto. Puoi provare il caricamento, le opzioni, il riepilogo, la prenotazione e l’annullamento. I dati della demo sono simulati in memoria. Cambiando lingua, tema o accessori si riparte dall’esempio iniziale.
 
+## Installazione con Marketplace (HACS)
+
+Da **Impostazioni → Marketplace**, collega GitHub e aggiungi `mancioshell/anycubic-print-manager-card` come repository personalizzato. Apri **Anycubic Print Manager Card**, abilita se necessario le versioni beta e scarica la versione con tag. Installa prima l’integrazione associata. Ricarica il browser e scegli il sensore del gestore nell’editor della scheda. In modalità storage la risorsa viene registrata automaticamente.
+
+Scegli un solo metodo di installazione. Le istruzioni per la copia manuale servono a chi installa dai sorgenti.
+
 ## Uso in Home Assistant
 
 1. Configura [Anycubic Print Manager](https://github.com/mancioshell/ha-anycubic-print-manager). Richiede Home Assistant 2026.12 o successivo e un account amministratore.
