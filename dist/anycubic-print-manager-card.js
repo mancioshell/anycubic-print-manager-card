@@ -7,6 +7,20 @@ const DOMAIN = "anycubic_print_manager",
 const escape = (s) =>
   String(s ?? "").replace(/[<>"'&]/g, (c) => `&#${c.charCodeAt(0)};`);
 const number = (v) => (Number.isFinite(v) ? Math.round(v) : "–");
+// Entity attributes can retain the previous session's values after power-off.
+const connected = (v) => v.plug_state !== "off" && v.online === true;
+function spoolColor(value) {
+  if (
+    Array.isArray(value) &&
+    value.length === 3 &&
+    value.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)
+  ) {
+    return "#" + value.map((n) => n.toString(16).padStart(2, "0")).join("");
+  }
+  if (typeof value === "string" && /^#?[\da-f]{6}$/i.test(value))
+    return "#" + value.replace("#", "");
+  return "#a6b0bd";
+}
 const duration = (m) =>
   m > 0
     ? [
@@ -162,6 +176,7 @@ class PrintViews extends HTMLElement {
     const a = this.a,
       c = a.caps,
       v = a.live,
+      online = connected(v),
       t = this.t.bind(this);
     const metrics = [
       ["nozzle", t("Nozzle", "Ugello"), v.nozzle_temp, "°C"],
@@ -171,8 +186,8 @@ class PrintViews extends HTMLElement {
     ];
     return `<header><span class="logo">${logo}</span><div class="grow"><small>ANYCUBIC</small><h2>${escape(this.config.title || a.printer_name)}</h2></div>
       ${c.camera ? this.button("camera", icon("camera") + `<span class="sr">Camera</span>`) : ""}
-      <span class="chip ${v.online ? "green" : ""}"><i></i>${v.online ? (v.busy ? t("Busy", "Occupata") : t("Online", "In linea")) : v.plug_state === "off" ? t("Off", "Spenta") : "Offline"}</span></header>
-      <section class="metrics">${metrics.map(([k, label, n, u]) => `<div>${icon(k)}<span>${label}</span><b>${number(n)} <em>${u}</em></b></div>`).join("")}</section>`;
+      <span class="chip ${online ? "green" : ""}"><i></i>${online ? (v.busy ? t("Busy", "Occupata") : t("Online", "In linea")) : v.plug_state === "off" ? t("Off", "Spenta") : "Offline"}</span></header>
+      <section class="metrics">${metrics.map(([k, label, n, u]) => `<div>${icon(k)}<span>${label}</span><b>${number(online || k === "bolt" ? n : null)} <em>${u}</em></b></div>`).join("")}</section>`;
   }
   get file() {
     return this.files.find((f) => f.id === this.fileId);
@@ -223,9 +238,7 @@ class PrintViews extends HTMLElement {
          ? `<div class="slots">${[1, 2, 3, 4]
              .map((i) => {
                const s = spools.find((x) => x.slot === i);
-               const col = /^#?[\da-f]{6}$/i.test(s?.color)
-                 ? "#" + s.color.replace("#", "")
-                 : "#a6b0bd";
+               const col = spoolColor(s?.color);
                return this.button(
                  "slot",
                  `<span class="spool" style="--filament:${col}"></span><span>${i} · ${escape(s?.material_type || "—")}<em>${s?.spool_loaded === false ? t("Empty", "Vuoto") : s?.consumables_percent != null ? number(s.consumables_percent) + "%" : t("Verify", "Verifica")}</em></span>`,
@@ -233,7 +246,7 @@ class PrintViews extends HTMLElement {
                  i,
                );
              })
-             .join("")}</div>`
+             .join("")}</div>${connected(this.a.live) ? "" : `<p>${t("Last known slots. Verify filament before printing.", "Ultimi dati degli slot. Verifica le bobine prima di stampare.")}</p>`}`
          : ""
      }`;
   }

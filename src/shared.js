@@ -3,6 +3,20 @@ const DOMAIN = "anycubic_print_manager",
 const escape = (s) =>
   String(s ?? "").replace(/[<>"'&]/g, (c) => `&#${c.charCodeAt(0)};`);
 const number = (v) => (Number.isFinite(v) ? Math.round(v) : "–");
+// Entity attributes can retain the previous session's values after power-off.
+const connected = (v) => v.plug_state !== "off" && v.online === true;
+function spoolColor(value) {
+  if (
+    Array.isArray(value) &&
+    value.length === 3 &&
+    value.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)
+  ) {
+    return "#" + value.map((n) => n.toString(16).padStart(2, "0")).join("");
+  }
+  if (typeof value === "string" && /^#?[\da-f]{6}$/i.test(value))
+    return "#" + value.replace("#", "");
+  return "#a6b0bd";
+}
 const duration = (m) =>
   m > 0
     ? [

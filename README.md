@@ -1,6 +1,6 @@
 # Anycubic Print Manager Card
 
-**0.1.0-beta.1** · Home Assistant dashboard · [Italiano](README.it.md)
+**0.1.0-beta.2** · Home Assistant dashboard · [Italiano](README.it.md)
 
 Plan a print, review filament and drying settings, manage the local library and monitor an active reservation. One card per printer. Italian and English labels follow your Home Assistant language.
 
@@ -19,7 +19,7 @@ Use only one installation method. This repository is available as a custom sourc
 ## Install from source
 
 1. Set up [Anycubic Print Manager](https://github.com/mancioshell/ha-anycubic-print-manager) first. Use a Home Assistant 2026.12+ administrator account. Check that the selected printer has a Print Manager sensor with `apm_api: 1`.
-2. Copy [dist/anycubic-print-manager-card.js](dist/anycubic-print-manager-card.js) to `<config>/www/`. Add `/local/anycubic-print-manager-card.js?v=0.1.0-beta.1` as a JavaScript module in dashboard resources. Reload the page. Register the resource only once.
+2. Copy [dist/anycubic-print-manager-card.js](dist/anycubic-print-manager-card.js) to `<config>/www/`. Add `/local/anycubic-print-manager-card.js?v=0.1.0-beta.2` as a JavaScript module in dashboard resources. Reload the page. Register the resource only once.
 3. Add **Anycubic Print Manager** in the dashboard editor. Select the corresponding status sensor. Optionally enter a display title.
 
 ```yaml

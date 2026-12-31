@@ -17,6 +17,38 @@ const helpers = vm.runInContext(
   context,
 );
 const Card = context.customElements.get("anycubic-print-manager-card");
+test("ACE RGB and hex colors are accepted, unsafe values are ignored", () => {
+  const instance = Object.create(Card.prototype);
+  instance.draft = helpers.blank();
+  instance.a = {
+    caps: { ace: true },
+    live: {
+      online: false,
+      slots: [[0, 68, 255], "ab2300", [300, 3, 5], "#abcdef;background:red"]
+        .map((color, i) => ({ slot: i + 1, color })),
+    },
+  };
+  const slots = instance.slots();
+  assert.match(slots, /--filament:#0044ff/);
+  assert.match(slots, /--filament:#ab2300/);
+  assert.equal(slots.match(/--filament:#a6b0bd/g).length, 2);
+  assert.match(slots, /Last known slots/);
+  assert(!slots.includes("background:red"));
+});
+test("switch off overrides cached temperatures without hiding meter data", () => {
+  const instance = Object.create(Card.prototype);
+  instance.config = {};
+  instance.a = {
+    caps: { ace: true, power_meter: "sensor.meter" },
+    live: { online: true, plug_state: "off", ace_temp: 47, watts: 0 },
+  };
+  const header = instance.header();
+  assert.match(header, />Off</);
+  assert(!header.includes("<b>47 "));
+  assert(header.includes("<b>0 <em>W"));
+  instance.a.live.plug_state = "on";
+  assert(instance.header().includes("<b>47 "));
+});
 test("registers once and selects only manager sensors", () => {
   assert.equal(context.window.customCards.length, 1);
   assert.equal(
