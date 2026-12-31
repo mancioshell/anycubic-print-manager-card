@@ -372,7 +372,9 @@ label {
   float: right;
   color: var(--green);
 }
-input:not([type="checkbox"]) {
+/* Keep the native file chooser hidden behind the upload button. */
+input[type="number"],
+input[type="datetime-local"] {
   background: var(--surface);
   border-radius: 10px;
   border: 1px solid var(--line);

@@ -17,6 +17,19 @@ const helpers = vm.runInContext(
   context,
 );
 const Card = context.customElements.get("anycubic-print-manager-card");
+test("both upload views keep the native file picker hidden", () => {
+  const instance = Object.create(Card.prototype);
+  instance.a = { caps: {} };
+  instance.files = [];
+  for (const html of [instance.plan(), instance.library()]) {
+    assert.equal(html.match(/data-action="upload"/g)?.length, 1);
+    assert.equal(html.match(/<input type="file"/g)?.length, 1);
+    assert.match(html, /<input type="file"[^>]* hidden>/);
+  }
+  // A display rule on all non-checkbox inputs overrides the hidden attribute.
+  const css = read("src/card.css");
+  assert.doesNotMatch(css, /input:not\(\[type="checkbox"\]\)\s*\{[^}]*display:\s*block/);
+});
 test("ACE RGB and hex colors are accepted, unsafe values are ignored", () => {
   const instance = Object.create(Card.prototype);
   instance.draft = helpers.blank();
