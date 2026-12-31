@@ -6,6 +6,11 @@ const context = vm.createContext({
   customElements: new Map(),
   window: {},
   HTMLElement: class {},
+  FormData,
+  crypto: globalThis.crypto,
+  AbortController,
+  setTimeout: (callback) => setTimeout(callback, 40),
+  clearTimeout,
 });
 context.customElements.define = context.customElements.set;
 const read = (path) => readFileSync(path, "utf8");
@@ -17,6 +22,98 @@ const helpers = vm.runInContext(
   context,
 );
 const Card = context.customElements.get("anycubic-print-manager-card");
+const stalled = () => new Promise(() => {});
+function uploadFixture() {
+  const instance = Object.create(Card.prototype);
+  const file = new File(["G1 X1"], "part.gcode");
+  const item = { id: "test", name: file.name, size: file.size };
+  const calls = [];
+  Object.assign(instance, {
+    files: [],
+    config: { entity: "sensor.manager" },
+    generation: 1,
+    page: "library",
+    render() {},
+    h: {
+      async fetchWithAuth() {
+        calls.push("post");
+        return { ok: true, json: async () => ({ file_id: "upload" }) };
+      },
+    },
+  });
+  return { instance, file, item, calls };
+}
+test("archive response opens preview without a second request or duplicate", async () => {
+  const { instance, file, item, calls } = uploadFixture();
+  instance.files = [item];
+  instance.service = async (action) => {
+    calls.push(action);
+    return { file: item };
+  };
+  await instance.action("import", file);
+  assert.deepEqual(calls, ["post", "archive"]);
+  assert.equal(instance.page, "plan");
+  assert.equal(instance.file.id, item.id);
+  assert.equal(instance.files.length, 1);
+  assert.equal(instance.busy, false);
+});
+test("a missing acknowledgement triggers one read and no second upload", async () => {
+  const { instance, file, item, calls } = uploadFixture();
+  item.id = (await import("node:crypto"))
+    .createHash("sha256")
+    .update("G1 X1")
+    .digest("hex");
+  instance.service = async (action) => {
+    calls.push(action);
+    if (action === "archive") return stalled();
+    return { files: [item] };
+  };
+  await instance.action("import", file);
+  assert.deepEqual(calls, ["post", "archive", "status"]);
+  assert.equal(instance.file.id, item.id);
+  assert.equal(instance.busy, false);
+});
+test("a different file with the same name and size cannot be selected by recovery", async () => {
+  const { instance, file, item } = uploadFixture();
+  instance.service = async (action) => {
+    if (action === "archive") throw Error("Connection lost");
+    return { files: [item] };
+  };
+  await instance.action("import", file);
+  assert.equal(instance.page, "library");
+  assert(!instance.file);
+  assert(instance.error);
+  assert.equal(instance.busy, false);
+});
+test("timeout on the initial archive read unlocks the card and permits refresh", async () => {
+  const { instance, item } = uploadFixture();
+  instance.service = stalled;
+  await instance.action("refresh");
+  assert.match(instance.error, /No reply/);
+  assert.equal(instance.busy, false);
+  instance.service = async () => ({ files: [item] });
+  await instance.action("refresh");
+  assert.equal(instance.error, "");
+  assert.equal(instance.files.length, 1);
+});
+test("a hanging upload response body cannot start a late archive request", async () => {
+  const { instance, file, calls } = uploadFixture();
+  let finish;
+  instance.h.fetchWithAuth = async () => ({
+    ok: true,
+    json: () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  });
+  instance.service = async (action) => calls.push(action);
+  await instance.action("import", file);
+  assert.equal(instance.busy, false);
+  assert(instance.error);
+  finish({ file_id: "late" });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(calls, []);
+});
 test("both upload views keep the native file picker hidden", () => {
   const instance = Object.create(Card.prototype);
   instance.a = { caps: {} };
@@ -28,7 +125,10 @@ test("both upload views keep the native file picker hidden", () => {
   }
   // A display rule on all non-checkbox inputs overrides the hidden attribute.
   const css = read("src/card.css");
-  assert.doesNotMatch(css, /input:not\(\[type="checkbox"\]\)\s*\{[^}]*display:\s*block/);
+  assert.doesNotMatch(
+    css,
+    /input:not\(\[type="checkbox"\]\)\s*\{[^}]*display:\s*block/,
+  );
 });
 test("ACE RGB and hex colors are accepted, unsafe values are ignored", () => {
   const instance = Object.create(Card.prototype);
@@ -37,8 +137,12 @@ test("ACE RGB and hex colors are accepted, unsafe values are ignored", () => {
     caps: { ace: true },
     live: {
       online: false,
-      slots: [[0, 68, 255], "ab2300", [300, 3, 5], "#abcdef;background:red"]
-        .map((color, i) => ({ slot: i + 1, color })),
+      slots: [
+        [0, 68, 255],
+        "ab2300",
+        [300, 3, 5],
+        "#abcdef;background:red",
+      ].map((color, i) => ({ slot: i + 1, color })),
     },
   };
   const slots = instance.slots();

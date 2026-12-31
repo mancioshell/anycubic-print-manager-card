@@ -186,21 +186,18 @@ function boot() {
   $("mount").replaceChildren(card);
   card.hass = hass;
   card.setConfig({ entity });
-  queueMicrotask(() =>
-    queueMicrotask(() => {
-      if (!card.file || !full) return;
-      const tomorrow = new Date(Date.now() + 86400000)
-        .toISOString()
-        .slice(0, 10);
-      Object.assign(card.draft, {
-        slot: 4,
-        mode: "print",
-        at: tomorrow + "T08:00",
-        heat: 120,
-      });
-      card.render();
-    }),
-  );
+  // Let the mock archive read settle before filling the sample booking.
+  setTimeout(() => {
+    if (!card.isConnected || !card.file || !full) return;
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    Object.assign(card.draft, {
+      slot: 4,
+      mode: "print",
+      at: tomorrow + "T08:00",
+      heat: 120,
+    });
+    card.render();
+  }, 0);
 }
 $("theme").onclick = () => {
   document.body.classList.toggle("dark");

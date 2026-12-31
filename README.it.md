@@ -13,7 +13,7 @@ Scegli un solo metodo di installazione. Le istruzioni per la copia manuale servo
 ## Uso in Home Assistant
 
 1. Configura [Anycubic Print Manager](https://github.com/mancioshell/ha-anycubic-print-manager). Richiede Home Assistant 2026.12 o successivo e un account amministratore.
-2. Copia `dist/anycubic-print-manager-card.js` in `<config>/www/`. Inserisci `/local/anycubic-print-manager-card.js?v=0.1.0-beta.3` tra le risorse della dashboard come modulo JavaScript. Ricarica la pagina.
+2. Copia `dist/anycubic-print-manager-card.js` in `<config>/www/`. Inserisci `/local/anycubic-print-manager-card.js?v=0.1.0-beta.4` tra le risorse della dashboard come modulo JavaScript. Ricarica la pagina.
 3. Nell’editor aggiungi Anycubic Print Manager e seleziona il sensore del gestore. Puoi assegnare un titolo. Aggiungi una scheda per ciascuna stampante.
 4. In **Archivio** carica un file G-code. Selezionalo, imposta filamento e orari, poi apri **Rivedi stampa**. Il disegno indica solo l’ingombro dichiarato nel file. Verifica il percorso nello slicer.
 5. Le cinque opzioni di stampa sono attive e modificabili. Lo spegnimento dopo il raffreddamento è separato e disattivato di default. La sezione **Attività** consente di annullare una prenotazione prima della preparazione.

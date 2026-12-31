@@ -348,6 +348,17 @@ class PrintCard extends PrintViews {
     this.attachShadow({ mode: "open" });
     this.shadowRoot.addEventListener("click", (ev) => {
       const button = ev.target.closest("button");
+      if (button?.dataset.action === "stop-wait") {
+        const reason = new Error(
+          this.t(
+            "Stopped waiting. Refresh the library to check what was saved.",
+            "Attesa interrotta. Aggiorna l’archivio per controllare i file salvati.",
+          ),
+        );
+        reason.name = "StopWaiting";
+        this.pending?.abort(reason);
+        return;
+      }
       if (button && !button.disabled && !this.busy)
         this.action(button.dataset.action, button.dataset.value);
     });
@@ -409,6 +420,7 @@ class PrintCard extends PrintViews {
   disconnectedCallback() {
     this.previous = null;
     this.generation = (this.generation || 0) + 1;
+    this.pending?.abort();
   }
   sync() {
     if (!this.config || !this.h || !this.isConnected) return;
@@ -431,6 +443,7 @@ class PrintCard extends PrintViews {
     this.uid = this.h.user?.id;
     if (!compatibleEntity(state) || !this.h.user?.is_admin) {
       this.generation = (this.generation || 0) + 1;
+      this.pending?.abort();
       this.a = null;
       this.busy = false;
       this.error = this.t(
@@ -441,6 +454,7 @@ class PrintCard extends PrintViews {
     }
     if (reset) {
       this.generation = (this.generation || 0) + 1;
+      this.pending?.abort();
       this.a = state.attributes;
       this.files = [];
       this.draft = blank();
@@ -487,6 +501,138 @@ class PrintCard extends PrintViews {
         ),
       );
     return result.response;
+  }
+  async request(stage, run, ms = 15000) {
+    const t = this.t.bind(this);
+    const controller = new AbortController();
+    const { signal } = controller;
+    this.pending = controller;
+    this.busy = stage;
+    this.progress = {
+      upload: t(
+        "Uploading to Home Assistant…",
+        "Caricamento su Home Assistant…",
+      ),
+      archive: t(
+        "Saving G-code to the library…",
+        "Salvataggio del G-code in archivio…",
+      ),
+      check: t("Checking the saved file…", "Verifica del file salvato…"),
+      status: t("Reading the library…", "Lettura dell’archivio…"),
+      schedule: t("Sending the booking…", "Invio della prenotazione…"),
+      cancel: t("Cancelling the booking…", "Annullamento della prenotazione…"),
+      remove: t("Removing the file…", "Rimozione del file…"),
+    }[stage];
+    this.render();
+    const timer = setTimeout(() => {
+      const error = new Error(
+        this.progress +
+          " " +
+          t(
+            "No reply from Home Assistant.",
+            "Nessuna risposta da Home Assistant.",
+          ),
+      );
+      error.name = "TimeoutError";
+      controller.abort(error);
+    }, ms);
+    try {
+      // WebSocket calls cannot be aborted. Ignore any reply after the deadline.
+      return await Promise.race([
+        new Promise((_, reject) =>
+          signal.addEventListener("abort", () => reject(signal.reason), {
+            once: true,
+          }),
+        ),
+        run(signal),
+      ]);
+    } finally {
+      clearTimeout(timer);
+      if (this.pending === controller) this.pending = null;
+    }
+  }
+  async importFile(file, printer, generation) {
+    if (
+      !/\.gcode$/i.test(file.name) ||
+      !file.size ||
+      file.size > 100 * 1024 * 1024
+    )
+      throw Error(
+        this.t(
+          "Choose a .gcode file up to 100 MiB.",
+          "Scegli un file .gcode fino a 100 MiB.",
+        ),
+      );
+    const { file_id } = await this.request(
+      "upload",
+      async (signal) => {
+        const body = new FormData();
+        body.append("file", file);
+        const res = await this.h.fetchWithAuth("/api/file_upload", {
+          method: "POST",
+          body,
+          signal,
+        });
+        if (!res.ok) throw Error(`Upload HTTP ${res.status}`);
+        return res.json();
+      },
+      180000,
+    );
+    if (generation !== this.generation) return;
+    if (!file_id)
+      throw Error(
+        this.t("Upload not confirmed.", "Caricamento non confermato."),
+      );
+    let item;
+    try {
+      const reply = await this.request(
+        "archive",
+        () => this.service("archive", { upload_id: file_id }, printer),
+        45000,
+      );
+      if (generation !== this.generation) return;
+      item = reply.file;
+      if (!item?.id)
+        throw Error(this.t("Missing file details.", "Dati del file mancanti."));
+    } catch (error) {
+      if (generation !== this.generation || error?.name === "StopWaiting")
+        throw error;
+      // A lost acknowledgement can follow a successful save. Only read back.
+      this.page = "library";
+      const { result, id } = await this.request("check", async () => {
+        const result = await this.service("status", {}, printer);
+        let id;
+        if (
+          result.files?.some((f) => f.size === file.size) &&
+          globalThis.crypto?.subtle
+        ) {
+          const bytes = await file.arrayBuffer();
+          const digest = await crypto.subtle.digest("SHA-256", bytes);
+          id = Array.from(new Uint8Array(digest), (b) =>
+            b.toString(16).padStart(2, "0"),
+          ).join("");
+        }
+        return { result, id };
+      });
+      if (generation !== this.generation) return;
+      const { files, ...a } = result;
+      this.files = files;
+      this.a = a;
+      item = id && files.find((f) => f.id === id);
+      if (!item)
+        throw Error(
+          (error?.message || String(error)) +
+            " " +
+            this.t(
+              "Check the library before uploading again.",
+              "Controlla l’archivio prima di caricare di nuovo.",
+            ),
+        );
+    }
+    // Archive already returns complete metadata. Never wait for another status
+    // response to open the preview, including for a deduplicated file.
+    this.files = [item, ...this.files.filter((f) => f.id !== item.id)];
+    this.select(item.id);
   }
   select(id) {
     this.fileId = id;
@@ -539,7 +685,8 @@ class PrintCard extends PrintViews {
   async action(k, v) {
     const gen = this.generation,
       printer = this.config.entity;
-    const call = (name, params) => this.service(name, params, printer);
+    const call = (name, params) =>
+      this.request(name, () => this.service(name, params, printer));
     this.error = "";
     try {
       if (k === "upload") return this.shadowRoot.getElementById("file").click();
@@ -560,7 +707,9 @@ class PrintCard extends PrintViews {
         this.validate();
         this.page = "review";
       }
-      if (["import", "remove", "refresh", "confirm", "cancel"].includes(k)) {
+      if (k === "import") {
+        await this.importFile(v, printer, gen);
+      } else if (["remove", "refresh", "confirm", "cancel"].includes(k)) {
         if (
           k === "remove" &&
           !window.confirm(
@@ -586,33 +735,9 @@ class PrintCard extends PrintViews {
           !this.shadowRoot.querySelector('[data-field="confirmed"]')?.checked
         )
           return;
-        this.busy = true;
-        this.render();
-        let selected = this.fileId;
-        if (k === "import") {
-          if (
-            !/\.gcode$/i.test(v.name) ||
-            v.size === 0 ||
-            v.size > 100 * 1024 * 1024
-          )
-            throw Error(
-              this.t(
-                "Choose a .gcode file up to 100 MiB.",
-                "Scegli un file .gcode fino a 100 MiB.",
-              ),
-            );
-          const data = new FormData();
-          data.append("file", v);
-          const res = await this.h.fetchWithAuth("/api/file_upload", {
-            method: "POST",
-            body: data,
-          });
-          if (!res.ok) throw Error(`Upload HTTP ${res.status}`);
-          const { file_id } = await res.json();
-          if (gen !== this.generation) return;
-          selected = (await call("archive", { upload_id: file_id })).file.id;
-        }
+        const selected = this.fileId;
         if (k === "remove") await call("remove", { file_id: v });
+        if (gen !== this.generation) return;
         if (k === "confirm" || k === "cancel") {
           const reply =
             k === "cancel"
@@ -629,15 +754,16 @@ class PrintCard extends PrintViews {
         if (gen !== this.generation) return;
         this.files = files;
         this.a = a;
-        if (k === "import" || !files.some((f) => f.id === selected)) {
+        if (!files.some((f) => f.id === selected)) {
           const page = this.page;
-          this.select(k === "import" ? selected : files[0]?.id);
-          if (k !== "import") this.page = page;
+          this.select(files[0]?.id);
+          this.page = page;
         }
       }
     } catch (e) {
       if (gen !== this.generation) return;
-      this.error = e.message || String(e);
+      this.error = e?.message || String(e);
+      if (k === "import") this.page = "library";
       if (k === "confirm") {
         this.page = "activity";
         this.error +=
@@ -647,7 +773,17 @@ class PrintCard extends PrintViews {
     }
     if (gen === this.generation) {
       this.busy = false;
-      this.render();
+      try {
+        this.render();
+      } catch {
+        // A bad preview must not leave the last progress message on screen.
+        this.page = "library";
+        this.error = this.t(
+          "Unable to display preview. Refresh the library.",
+          "Anteprima non disponibile. Aggiorna l’archivio.",
+        );
+        this.render();
+      }
     }
   }
   render() {
@@ -671,9 +807,12 @@ class PrintCard extends PrintViews {
     const error = this.error
       ? `<p role="alert" class="error">${escape(this.error)}</p>${this.a ? this.button("refresh", t("Refresh", "Aggiorna"), "link") : ""}`
       : "";
+    const stop = ["upload", "archive", "check", "status"].includes(this.busy)
+      ? `<button class="link" type="button" data-action="stop-wait">${t("Stop waiting", "Interrompi attesa")}</button>`
+      : "";
     this.shadowRoot.innerHTML = `<style>${styles}</style><ha-card class="${this.h.themes?.darkMode ? "dark" : ""}">
     ${this.a ? `<div class="top">${this.header()}</div><nav>${nav}</nav>` : ""}
-    <main aria-live="polite">${error}${this.busy ? `<p>${t("Working…", "Operazione in corso…")}</p>` : this.a ? this[this.page]() : ""}</main></ha-card>`;
+    <main aria-live="polite">${error}${this.busy ? `<p>${escape(this.progress)}</p>${stop}` : this.a ? this[this.page]() : ""}</main></ha-card>`;
   }
 }
 if (!customElements.get(TAG)) {
