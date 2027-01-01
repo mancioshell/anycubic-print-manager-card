@@ -5,6 +5,7 @@ on:
     paths:
       - "demo/**"
       - "src/**"
+      - "tests/**"
       - "dist/**"
       - "build*.mjs"
       - "package.json"

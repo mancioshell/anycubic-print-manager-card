@@ -9,7 +9,7 @@ const context = vm.createContext({
   FormData,
   crypto: globalThis.crypto,
   AbortController,
-  setTimeout: (callback) => setTimeout(callback, 40),
+  setTimeout,
   clearTimeout,
 });
 context.customElements.define = context.customElements.set;
@@ -59,12 +59,22 @@ for (const preview of [false, true]) {
   });
 }
 const stalled = () => new Promise(() => {});
-function uploadFixture() {
+function uploadFixture(stalledStage) {
   const instance = Object.create(Card.prototype);
   const file = new File(["G1 X1"], "part.gcode");
   const item = { id: "test", name: file.name, size: file.size };
   const calls = [];
   Object.assign(instance, {
+    // Only the deliberately stalled stage should race a short timer.
+    // The following read-back still needs a real asynchronous file digest.
+    request(stage, run, ms) {
+      return Card.prototype.request.call(
+        this,
+        stage,
+        run,
+        stage === stalledStage ? 1 : ms,
+      );
+    },
     files: [],
     config: { entity: "sensor.manager" },
     generation: 1,
@@ -94,7 +104,7 @@ test("archive response opens preview without a second request or duplicate", asy
   assert.equal(instance.busy, false);
 });
 test("a missing acknowledgement triggers one read and no second upload", async () => {
-  const { instance, file, item, calls } = uploadFixture();
+  const { instance, file, item, calls } = uploadFixture("archive");
   item.id = (await import("node:crypto"))
     .createHash("sha256")
     .update("G1 X1")
@@ -122,7 +132,7 @@ test("a different file with the same name and size cannot be selected by recover
   assert.equal(instance.busy, false);
 });
 test("timeout on the initial archive read unlocks the card and permits refresh", async () => {
-  const { instance, item } = uploadFixture();
+  const { instance, item } = uploadFixture("status");
   instance.service = stalled;
   await instance.action("refresh");
   assert.match(instance.error, /No reply/);
@@ -133,7 +143,7 @@ test("timeout on the initial archive read unlocks the card and permits refresh",
   assert.equal(instance.files.length, 1);
 });
 test("a hanging upload response body cannot start a late archive request", async () => {
-  const { instance, file, calls } = uploadFixture();
+  const { instance, file, calls } = uploadFixture("upload");
   let finish;
   instance.h.fetchWithAuth = async () => ({
     ok: true,
