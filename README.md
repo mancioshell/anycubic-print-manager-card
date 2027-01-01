@@ -1,6 +1,6 @@
 # Anycubic Print Manager Card
 
-**0.2.0-beta.1** · Home Assistant dashboard · [Italiano](README.it.md)
+**0.2.0-beta.2** · Home Assistant dashboard · [Italiano](README.it.md)
 
 Plan a print, review filament and drying settings, manage the local library and monitor an active reservation. One card per printer. Italian and English labels follow your Home Assistant language.
 
@@ -18,11 +18,11 @@ The camera button uses the player bundled with Anycubic Cloud. No standalone Clo
 
 An optional Home Assistant `camera.*` entity can be selected in the integration options or with `external_camera` in the card editor. The card setting takes precedence. Choose **External camera** to open its native dialog. Set `hide_cloud_camera: true` to hide the Cloud choice. No unrelated camera is selected automatically.
 
-## Planning and activity in 0.2.0-beta.1
+## Planning and activity in 0.2.0-beta.2
 
-Use both Print Manager packages at this version to enable all features. The dashboard demo uses fictional values and disables live video.
+Pair this card with Print Manager integration 0.2.0-beta.1 for all features. The dashboard demo uses fictional values and disables live video.
 
-- **Finish by** works backwards from the print estimate, drying and five minutes for connection. Delays remain possible. Review the timeline before confirming.
+- Choose **Now**, **Power on at** (with a dedicated switch) or **Print from**. The review still shows the estimated finish time.
 - **Hold in queue** saves up to 25 plans per printer in preparation-time order. Only one job can be armed. In **Activity**, clear the bed, review a queued plan, adjust past times and confirm. No automatic chaining or replay. The last 100 outcomes include cancellations and interrupted jobs. Reusing settings always requires a new review.
 - Set pre-drying minutes for each material in the integration options. Zero disables its automatic duration. Opt in on each job. The shortest matching ACE preset must cover pre-drying, printing and a 60-minute reserve. Humidity is informational.
 - Configure price per kg, price per kWh and average watts in the integration or edit them in **Print options**. Zero leaves a value unspecified. The estimate uses slicer grams and average power across pre-drying and printing. The total requires both components. After completion a continuous W sensor can replace estimated energy with a sample-based calculation over the managed cycle, including cooling when monitored. Filament remains an estimate.
@@ -37,7 +37,7 @@ Use only one installation method. This repository is available as a custom sourc
 ## Install from source
 
 1. Set up [Anycubic Print Manager](https://github.com/mancioshell/ha-anycubic-print-manager) first. Use a Home Assistant 2026.12+ administrator account. Check that the selected printer has a Print Manager sensor with `apm_api: 1`.
-2. Copy [dist/anycubic-print-manager-card.js](dist/anycubic-print-manager-card.js) to `<config>/www/`. Add `/local/anycubic-print-manager-card.js?v=0.2.0-beta.1` as a JavaScript module in dashboard resources. Reload the page. Register the resource only once.
+2. Copy [dist/anycubic-print-manager-card.js](dist/anycubic-print-manager-card.js) to `<config>/www/`. Add `/local/anycubic-print-manager-card.js?v=0.2.0-beta.2` as a JavaScript module in dashboard resources. Reload the page. Register the resource only once.
 3. Add **Anycubic Print Manager** in the dashboard editor. Select the corresponding status sensor. Optionally enter a display title.
 
 ```yaml

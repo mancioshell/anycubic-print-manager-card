@@ -664,10 +664,6 @@ progress {
   color: var(--green);
 }
 @container (max-width:535px) {
-  .modes:has(button:nth-child(4)) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
   .timeline {
     grid-template-columns: 1fr;
   }

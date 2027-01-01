@@ -370,9 +370,31 @@ class PrintCard extends PrintViews {
     if (!j || !this.files.some((f) => f.id === j.file_id))
       throw Error(this.t("Refresh the library.", "Aggiorna l’archivio."));
     this.select(j.file_id);
+    // Older queued finish targets already store their earliest print time.
+    // Never use the original finish date as a start or silently start now.
+    const legacy = queued && j.mode === "finish";
+    let at = queued ? j.at || "" : "";
+    if (legacy) {
+      at = "";
+      if (Number.isFinite(j.not_before) && this.a.zone) {
+        const parts = new Intl.DateTimeFormat("sv-SE", {
+          timeZone: this.a.zone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        }).formatToParts(new Date(j.not_before * 1000));
+        const { year, month, day, hour, minute } = Object.fromEntries(
+          parts.map(({ type, value }) => [type, value]),
+        );
+        at = `${year}-${month}-${day}T${hour}:${minute}`;
+      }
+    }
     Object.assign(this.draft, j.options, j.rates, {
-      mode: queued ? j.mode : "now",
-      at: queued ? j.at || "" : "",
+      mode: legacy ? "print" : queued ? j.mode : "now",
+      at,
       heat: this.a.caps.ace ? j.heat / 60 : 0,
       slot: j.slot || 0,
       minutes: j.minutes,

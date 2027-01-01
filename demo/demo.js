@@ -168,8 +168,8 @@ function boot() {
           p.mode === "now"
             ? now
             : 2 * time - Date.parse(parts.replace(" ", "T") + "Z") / 1000;
-        const timed = ["finish", "print"].includes(p.mode);
-        const first = target - (p.mode === "finish" ? p.minutes * 60 : 0);
+        const timed = p.mode === "print";
+        const first = target;
         const start = first - (timed ? 300 + p.heat_seconds : 0);
         if (start < now)
           throw Error(

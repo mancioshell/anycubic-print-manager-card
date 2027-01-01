@@ -290,7 +290,7 @@ test("call_service carries the specific manager and requests a reply", async () 
 test("new fields are sent only to a planning-aware manager", () => {
   const d = {
     ...helpers.blank({ rates: { price_kg: 22 } }),
-    mode: "finish",
+    mode: "print",
     at: "2032-01-02T18:00",
     slot: 2,
     heat: 60,
@@ -302,10 +302,48 @@ test("new fields are sent only to a planning-aware manager", () => {
   assert.equal(data.price_kg, 22);
   assert.equal(data.enqueue, true);
   assert.equal(data.dry_by_material, true);
-  assert.equal(data.mode, "finish");
+  assert.equal(data.mode, "print");
   assert.equal(data.heat_seconds, 3600);
   assert.equal(data.confirmed, undefined);
   assert.equal(helpers.payload(d, file, { ace: true }).enqueue, undefined);
+});
+test("the planner offers only start modes with and without a switch", () => {
+  const c = Object.create(Card.prototype);
+  c.files = [{ id: "f", name: "sample.gcode", size: 1000, minutes: 120 }];
+  for (const plug of [true, false]) {
+    c.a = { caps: { planning: 2, plug }, live: {} };
+    c.select("f");
+    const modes = Array.from(
+      c.plan().matchAll(/data-action="mode" data-value="([^"]+)"/g),
+      (m) => m[1],
+    );
+    assert.deepEqual(
+      modes,
+      plug ? ["now", "power", "print"] : ["now", "print"],
+    );
+  }
+});
+test("a legacy queue entry uses the original earliest print time in the HA zone", () => {
+  const c = Object.create(Card.prototype);
+  c.files = [{ id: "f" }];
+  c.a = { caps: { planning: 2 }, zone: "Europe/Rome" };
+  const old = {
+    id: "old",
+    file_id: "f",
+    mode: "finish",
+    at: "2032-01-02T18:00",
+    not_before: Date.parse("2032-01-02T14:17:00Z") / 1000,
+    minutes: 163,
+  };
+  c.queue = [old];
+  c.loadJob("old");
+  assert.equal(c.draft.mode, "print");
+  assert.equal(c.draft.at, "2032-01-02T15:17");
+  assert.equal(old.at, "2032-01-02T18:00");
+  assert.equal(c.draft.confirmed, undefined);
+  delete old.not_before;
+  c.loadJob("old");
+  assert.equal(c.draft.at, "");
 });
 test("reviewing a queued file keeps options, never carries the old confirmation", () => {
   const c = Object.create(Card.prototype);

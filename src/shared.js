@@ -61,7 +61,6 @@ const labels = {
   now: ["Now", "Subito"],
   power: ["Power on at", "Accendi alle"],
   print: ["Print from", "Stampa dalle"],
-  finish: ["Finish by", "Fine prevista"],
   queued: ["Awaiting confirmation", "Da confermare"],
   plan: ["New print", "Nuova stampa"],
   library: ["Library", "Archivio"],

@@ -200,7 +200,7 @@ class PrintViews extends HTMLElement {
      <div class="line"><h4 class="grow">${t("Selected file", "File selezionato")}</h4>${this.button("tab", t("Change", "Cambia"), "link", "library")}</div>
      ${this.renderFilePreview(f)}<div class="feed">${this.slots()}</div></div>
      <div><h4>${t("Start", "Avvio")}</h4>
-     <div class="modes">${["now", ...(c.plug ? ["power"] : []), "print", ...(c.planning >= 2 ? ["finish"] : [])].map((k) => this.button("mode", this.l(k), d.mode === k ? "selected" : "", k)).join("")}</div>
+     <div class="modes">${["now", ...(c.plug ? ["power"] : []), "print"].map((k) => this.button("mode", this.l(k), d.mode === k ? "selected" : "", k)).join("")}</div>
      ${d.mode !== "now" ? `<label>${t("Date and time", "Data e ora")} · ${escape(this.a.zone)}<input data-field="at" type="datetime-local" value="${escape(d.at)}"></label>` : ""}
      ${
        c.ace

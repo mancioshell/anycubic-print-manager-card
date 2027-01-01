@@ -12,11 +12,11 @@ Premi l’icona della videocamera e scegli **Anycubic Cloud**. La scheda usa il 
 
 Puoi selezionare un’entità `camera.*` nelle opzioni dell’integrazione o nel campo `external_camera` della scheda, che ha la precedenza. **Videocamera esterna** apre il riquadro di Home Assistant. Con `hide_cloud_camera: true` puoi nascondere la sorgente Cloud. La scheda non seleziona altre videocamere in automatico.
 
-## Pianificazione e attività nella 0.2.0-beta.1
+## Pianificazione e attività nella 0.2.0-beta.2
 
-Aggiorna entrambi i componenti Print Manager per usare tutte le funzioni. La demo simula i dati e tiene disattivato il video.
+Per tutte le funzioni della scheda usa l’integrazione Print Manager 0.2.0-beta.1. La demo simula i dati e tiene disattivato il video.
 
-- **Fine prevista** calcola a ritroso la preparazione usando durata della stampa, asciugatura e cinque minuti per la connessione. L’anteprima mostra orari indicativi.
+- Scegli **Subito**, **Accendi alle** (con presa dedicata) o **Stampa dalle**. Nel riepilogo puoi leggere la stima dell’ora di fine.
 - **Tieni in coda** salva fino a 25 piani per stampante, ordinati per inizio della preparazione. Solo una prenotazione alla volta può partire. In **Attività**, dopo aver liberato il piatto, rivedi il piano, aggiorna gli orari scaduti e conferma. Lo storico conserva gli ultimi 100 esiti, compresi annullamenti e interruzioni. Anche il riuso delle impostazioni richiede una nuova conferma.
 - Nelle opzioni dell’integrazione imposta i minuti di preasciugatura per materiale. Con zero il profilo resta disattivato. Per ogni stampa puoi applicare il profilo. Il gestore seleziona il preset ACE più breve alla temperatura indicata che copre preasciugatura, stampa e 60 minuti di margine. L’umidità è informativa.
 - Imposta prezzo al kg, prezzo al kWh e potenza media in watt nell’integrazione o in **Opzioni di stampa**. Zero indica un dato mancante. Il calcolo usa i grammi dello slicer e la potenza media durante preasciugatura e stampa. Il totale richiede entrambe le voci. A fine stampa, se il misuratore in W ha fornito dati continui, lo storico stima l’energia dai campioni dell’intero ciclo gestito, compreso l’eventuale raffreddamento monitorato. Il filamento resta una stima.
@@ -31,7 +31,7 @@ Scegli un solo metodo di installazione. Le istruzioni per la copia manuale servo
 ## Uso in Home Assistant
 
 1. Configura [Anycubic Print Manager](https://github.com/mancioshell/ha-anycubic-print-manager). Richiede Home Assistant 2026.12 o successivo e un account amministratore.
-2. Copia `dist/anycubic-print-manager-card.js` in `<config>/www/`. Inserisci `/local/anycubic-print-manager-card.js?v=0.2.0-beta.1` tra le risorse della dashboard come modulo JavaScript. Ricarica la pagina.
+2. Copia `dist/anycubic-print-manager-card.js` in `<config>/www/`. Inserisci `/local/anycubic-print-manager-card.js?v=0.2.0-beta.2` tra le risorse della dashboard come modulo JavaScript. Ricarica la pagina.
 3. Nell’editor aggiungi Anycubic Print Manager e seleziona il sensore del gestore. Puoi assegnare un titolo. Aggiungi una scheda per ciascuna stampante.
 4. In **Archivio** carica un file G-code. Selezionalo, imposta filamento e orari, poi apri **Rivedi stampa**. Il disegno indica solo l’ingombro dichiarato nel file. Verifica il percorso nello slicer.
 5. Le cinque opzioni di stampa sono attive e modificabili. Lo spegnimento dopo il raffreddamento è separato e disattivato di default. La sezione **Attività** consente di annullare una prenotazione prima della preparazione.
