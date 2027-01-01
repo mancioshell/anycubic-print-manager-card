@@ -197,7 +197,8 @@ class PrintViews extends HTMLElement {
       /^PLA(\+| PLUS)?$/.test(this.file.material) ? "PLA" : this.file.material
     ];
   }
-  preview(f) {
+  // Lovelace owns the boolean "preview" property on card elements.
+  renderFilePreview(f) {
     const t = this.t.bind(this);
     return `<article class="preview"><div class="plate">${bed(f)}<small>${f.footprints?.length ? t("FOOTPRINT", "INGOMBRO") : t("NO OUTLINE", "SENZA PROFILO")}</small></div>
     <div class="info grow"><small>G-CODE <span>·</span> ${(f.size / 1e6).toFixed(1)} MB</small>
@@ -258,7 +259,7 @@ class PrintViews extends HTMLElement {
     if (!f) return this.upload();
     return `<div class="columns"><div>
      <div class="line"><h4 class="grow">${t("Selected file", "File selezionato")}</h4>${this.button("tab", t("Change", "Cambia"), "link", "library")}</div>
-     ${this.preview(f)}<div class="feed">${this.slots()}</div></div>
+     ${this.renderFilePreview(f)}<div class="feed">${this.slots()}</div></div>
      <div><h4>${t("Start", "Avvio")}</h4>
      <div class="modes">${(c.plug ? ["now", "power", "print"] : ["now", "print"]).map((k) => this.button("mode", this.l(k), d.mode === k ? "selected" : "", k)).join("")}</div>
      ${d.mode !== "now" ? `<label>${t("Date and time", "Data e ora")} · ${escape(this.a.zone)}<input data-field="at" type="datetime-local" value="${escape(d.at)}"></label>` : ""}
@@ -278,7 +279,7 @@ class PrintViews extends HTMLElement {
       t = this.t.bind(this),
       c = this.a.caps;
     return `<div class="line">${this.button("back", icon("back") + t("Edit", "Modifica"), "link")}<h3>${t("Check before sending", "Verifica prima dell’invio")}</h3></div>
-    ${this.preview(this.file)}
+    ${this.renderFilePreview(this.file)}
     <div class="summary"><b>${escape(this.a.printer_name)} · ${this.l(d.mode)} ${d.mode === "now" ? "" : escape(d.at.replace("T", " ")) + " (" + escape(this.a.zone) + ")"}</b>
     <p>${duration(d.minutes || this.file.minutes)} · ${c.ace ? "ACE " + d.slot : t("External spool", "Bobina esterna")}${d.heat ? ` · ${this.temp} °C · ${duration(d.heat)} + ${t("printing", "stampa")}` : ""}</p>
     <p>${
@@ -775,12 +776,13 @@ class PrintCard extends PrintViews {
       this.busy = false;
       try {
         this.render();
-      } catch {
+      } catch (error) {
         // A bad preview must not leave the last progress message on screen.
+        console.error("[Anycubic Print Manager] Card rendering failed", error);
         this.page = "library";
         this.error = this.t(
-          "Unable to display preview. Refresh the library.",
-          "Anteprima non disponibile. Aggiorna l’archivio.",
+          "Unable to display the preview. Check the browser console for details.",
+          "Anteprima non disponibile. Trovi i dettagli nella console del browser.",
         );
         this.render();
       }

@@ -460,12 +460,13 @@ class PrintCard extends PrintViews {
       this.busy = false;
       try {
         this.render();
-      } catch {
+      } catch (error) {
         // A bad preview must not leave the last progress message on screen.
+        console.error("[Anycubic Print Manager] Card rendering failed", error);
         this.page = "library";
         this.error = this.t(
-          "Unable to display preview. Refresh the library.",
-          "Anteprima non disponibile. Aggiorna l’archivio.",
+          "Unable to display the preview. Check the browser console for details.",
+          "Anteprima non disponibile. Trovi i dettagli nella console del browser.",
         );
         this.render();
       }

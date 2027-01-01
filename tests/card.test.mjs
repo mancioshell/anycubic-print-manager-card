@@ -22,6 +22,42 @@ const helpers = vm.runInContext(
   context,
 );
 const Card = context.customElements.get("anycubic-print-manager-card");
+for (const preview of [false, true]) {
+  test(`Lovelace preview=${preview} preserves the file diagram in plan and review`, () => {
+    const card = Object.create(Card.prototype);
+    // Lovelace sets these properties for dashboard cards and editor previews.
+    card.layout = "grid";
+    card.preview = preview;
+    card.editMode = preview;
+    card.a = {
+      printer_name: "Test printer",
+      caps: { compatible: true, ace: false, plug: false },
+      live: {},
+    };
+    const file = {
+      id: "fixture",
+      name: "test.gcode",
+      size: 12500,
+      material: "PLA",
+      minutes: 25,
+      nozzle: 0.4,
+      footprints: [
+        [
+          [10, 10],
+          [50, 20],
+          [20, 50],
+        ],
+      ],
+    };
+    card.files = [file];
+    card.select(file.id);
+    for (const html of [card.plan(), card.review()]) {
+      assert.match(html, /test\.gcode/);
+      assert.match(html, /<polygon points="10,10 50,20 20,50"/);
+    }
+    assert.equal(card.preview, preview);
+  });
+}
 const stalled = () => new Promise(() => {});
 function uploadFixture() {
   const instance = Object.create(Card.prototype);

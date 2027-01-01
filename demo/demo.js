@@ -183,6 +183,9 @@ function boot() {
       return { response: structuredClone({ ...attributes, files: fixtures }) };
     },
   };
+  card.layout = "grid";
+  card.preview = false;
+  card.editMode = false;
   $("mount").replaceChildren(card);
   card.hass = hass;
   card.setConfig({ entity });
