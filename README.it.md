@@ -1,8 +1,46 @@
 # Scheda Anycubic Print Manager
 
-[Anteprima in italiano](docs/preview-it.png) · [Riepilogo e costi](docs/quote-it.png) · [Coda](docs/queue-it.png) · [Versione mobile](docs/mobile-it.png)
+[![Release](https://img.shields.io/github/v/release/mancioshell/anycubic-print-manager-card?include_prereleases&label=beta)](https://github.com/mancioshell/anycubic-print-manager-card/releases) [![Checks](https://github.com/mancioshell/anycubic-print-manager-card/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/mancioshell/anycubic-print-manager-card/actions/workflows/checks.yml) [![GPL-3.0](https://img.shields.io/github/license/mancioshell/anycubic-print-manager-card)](https://github.com/mancioshell/anycubic-print-manager-card/blob/main/LICENSE) [![Card asset downloads](https://img.shields.io/github/downloads/mancioshell/anycubic-print-manager-card/total?label=card%20downloads)](https://github.com/mancioshell/anycubic-print-manager-card/releases)
 
-Apri `demo/index.html` dalla cartella estratta mantenendo la directory `dist` al suo posto. Puoi provare il caricamento, le opzioni, il riepilogo, la prenotazione e l’annullamento. I dati della demo sono simulati in memoria. Cambiando lingua, tema o accessori si riparte dall’esempio iniziale.
+Pianifica una stampa della Kobra S1 dalla dashboard di Home Assistant. Prima di confermare controlla file, slot ACE, asciugatura e costo stimato.
+
+**[Prova la demo interattiva](https://mancioshell.github.io/anycubic-print-manager-card/?lang=it)** · [Integrazione](https://github.com/mancioshell/ha-anycubic-print-manager) · [Roadmap](ROADMAP.md) · [Discussioni](https://github.com/mancioshell/anycubic-print-manager-card/discussions) · [English](README.md)
+
+<!-- ha-marketplace:exclude-start -->
+
+[![Apri la scheda nel Marketplace di Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mancioshell&repository=anycubic-print-manager-card&category=plugin)
+
+Repository personalizzato · Abilita le versioni beta. Installa prima Anycubic Cloud, poi Print Manager e infine la scheda facoltativa.
+
+<!-- ha-marketplace:exclude-end -->
+
+## Prova senza stampante
+
+Apri il [simulatore](https://mancioshell.github.io/anycubic-print-manager-card/?lang=it), scegli **Rivedi stampa** e conferma la prenotazione di esempio. Usa i comandi della simulazione per passare dalla preparazione alla stampa e allo storico. Puoi anche tenere un secondo file in coda. La demo usa dati fittizi in memoria. I file selezionati restano nel browser e il video è disattivato.
+
+[![Kobra S1 con ACE e presa dedicata. Apri la demo interattiva.](docs/preview-it.png)](https://mancioshell.github.io/anycubic-print-manager-card/?lang=it)
+
+[Riepilogo e costi](docs/quote-it.png) · [Coda](docs/queue-it.png) · [Versione mobile](docs/mobile-it.png)
+
+<details>
+<summary>Guarda la simulazione dalla prenotazione allo storico (GIF)</summary>
+
+![Anteprima, prenotazione, preparazione, stampa ed esito](docs/walkthrough.gif)
+
+</details>
+
+Per provarla offline apri `demo/index.html` nella cartella estratta mantenendo `dist` al suo posto. Il simulatore legge nome e dimensioni del file e genera i metadati di esempio. Cambiando lingua o configurazione hardware si ricomincia.
+
+## Compatibilità e verifiche
+
+| Componente | Supporto nella beta |
+| --- | --- |
+| Home Assistant | 2026.12+ con account amministratore. Installazione e anteprime in sola lettura verificate su Container 2026.12.3. |
+| Print Manager | Integrazione **0.2.0-beta.1** con scheda **0.2.0-beta.2**. |
+| [Anycubic Cloud di ljschmitt](https://github.com/ljschmitt/hass-anycubic_cloud_v3) | Necessario. Avvio della stampa abilitato solo con **0.5.7-beta.2** e **0.5.7-beta.5**. |
+| Kobra S1 | Firmware 2.7.3.7 sulla macchina di riferimento. Resta da verificare un ciclo fisico completo e sorvegliato con questo gestore. |
+| Filamento | Un materiale, bobina esterna o un solo ACE principale con slot 1–4. La configurazione di riferimento usa ACE 2 Pro. |
+| Videocamera | Lettore Cloud verificato con sessioni simulate. Video reale da verificare. Videocamera esterna di Home Assistant facoltativa. |
 
 ## Ringraziamenti e videocamera
 
@@ -22,11 +60,15 @@ Per tutte le funzioni della scheda usa l’integrazione Print Manager 0.2.0-beta
 - Imposta prezzo al kg, prezzo al kWh e potenza media in watt nell’integrazione o in **Opzioni di stampa**. Zero indica un dato mancante. Il calcolo usa i grammi dello slicer e la potenza media durante preasciugatura e stampa. Il totale richiede entrambe le voci. A fine stampa, se il misuratore in W ha fornito dati continui, lo storico stima l’energia dai campioni dell’intero ciclo gestito, compreso l’eventuale raffreddamento monitorato. Il filamento resta una stima.
 - Preparazione, attività di stampa rilevata, completamento ed errori aggiornano la notifica persistente e l’eventuale entità di notifica. Per ulteriori automazioni puoi usare l’evento `anycubic_print_manager_job`.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installazione con Marketplace (HACS)
 
 Da **Impostazioni → Marketplace**, collega GitHub e aggiungi `mancioshell/anycubic-print-manager-card` come repository personalizzato. Apri **Anycubic Print Manager Card**, abilita se necessario le versioni beta e scarica la versione con tag. Installa prima l’integrazione associata. Ricarica il browser e scegli il sensore del gestore nell’editor della scheda. In modalità storage la risorsa viene registrata automaticamente.
 
 Scegli un solo metodo di installazione. Le istruzioni per la copia manuale servono a chi installa dai sorgenti.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Uso in Home Assistant
 
@@ -38,4 +80,6 @@ Scegli un solo metodo di installazione. Le istruzioni per la copia manuale servo
 
 L’orario è quello di Home Assistant. Il caricamento Cloud avviene dal gestore prima della stampa. La prova in dashboard con dispositivi reali rimane da eseguire.
 
-![Scheda in italiano](docs/preview-it.png)
+## Supporto e contributi
+
+Usa [Discussioni](https://github.com/mancioshell/anycubic-print-manager-card/discussions) per chiedere aiuto e i [moduli](https://github.com/mancioshell/anycubic-print-manager-card/issues/new/choose) per segnalare problemi o proporre funzionalità. Prima di condividere esempi leggi [CONTRIBUTING.md](CONTRIBUTING.md) e [SECURITY.md](SECURITY.md). Tieni privati G-code, token, identificativi e diagnostica completa.

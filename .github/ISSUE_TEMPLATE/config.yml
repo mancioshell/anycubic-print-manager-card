@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and setup help
+    url: https://github.com/mancioshell/anycubic-print-manager-card/discussions
+    about: Ask the community before opening a bug.
+  - name: Printer integration and scheduling
+    url: https://github.com/mancioshell/ha-anycubic-print-manager/issues/new/choose
+    about: Report issues with the integration, file storage or job management.
+  - name: Security and privacy
+    url: https://github.com/mancioshell/anycubic-print-manager-card/blob/main/SECURITY.md
+    about: Read the private reporting guidance before sharing sensitive details.

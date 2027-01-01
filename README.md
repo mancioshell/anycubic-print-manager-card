@@ -1,14 +1,44 @@
 # Anycubic Print Manager Card
 
-**0.2.0-beta.2** · Home Assistant dashboard · [Italiano](README.it.md)
+[![Release](https://img.shields.io/github/v/release/mancioshell/anycubic-print-manager-card?include_prereleases&label=beta)](https://github.com/mancioshell/anycubic-print-manager-card/releases) [![Checks](https://github.com/mancioshell/anycubic-print-manager-card/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/mancioshell/anycubic-print-manager-card/actions/workflows/checks.yml) [![GPL-3.0](https://img.shields.io/github/license/mancioshell/anycubic-print-manager-card)](https://github.com/mancioshell/anycubic-print-manager-card/blob/main/LICENSE) [![Card asset downloads](https://img.shields.io/github/downloads/mancioshell/anycubic-print-manager-card/total?label=card%20downloads)](https://github.com/mancioshell/anycubic-print-manager-card/releases)
 
-Plan a print, review filament and drying settings, manage the local library and monitor an active reservation. One card per printer. Italian and English labels follow your Home Assistant language.
+Plan a Kobra S1 print from your Home Assistant dashboard. Review the file, ACE slot, drying time and estimated cost before you confirm.
 
-![Dashboard with primary ACE and a dedicated power switch](docs/preview-en.png)
+**[Try the interactive demo](https://mancioshell.github.io/anycubic-print-manager-card/?lang=en)** · [Integration](https://github.com/mancioshell/ha-anycubic-print-manager) · [Roadmap](ROADMAP.md) · [Discussions](https://github.com/mancioshell/anycubic-print-manager-card/discussions) · [Italiano](README.it.md)
 
-## Offline demo
+<!-- ha-marketplace:exclude-start -->
 
-Download the source and open [demo/index.html](demo/index.html) in a browser with the adjacent `dist` folder. No server or login is required. Try the switches in the toolbar to change hardware, theme and language. This simulator uses fictional data in memory. Selecting a file uses its name and size with simulated metadata. It has no connection to a printer or to Home Assistant. Changing the demo settings resets the simulation.
+[![Open the card in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mancioshell&repository=anycubic-print-manager-card&category=plugin)
+
+Custom repository · Enable pre-releases. Install Anycubic Cloud first, then Print Manager and finally the optional card.
+
+<!-- ha-marketplace:exclude-end -->
+
+## Try it without a printer
+
+Open the [simulator](https://mancioshell.github.io/anycubic-print-manager-card/?lang=en), choose **Review print** and confirm the sample booking. Use the simulation controls to step through preparation, printing and completion. You can also hold a second file in the queue. The simulator runs in memory using fictional data. Selected files stay in your browser and live video is disabled.
+
+[![Kobra S1 with ACE and a dedicated power switch. Open the interactive demo.](docs/preview-en.png)](https://mancioshell.github.io/anycubic-print-manager-card/?lang=en)
+
+<details>
+<summary>Watch a simulated print from booking to history (GIF)</summary>
+
+![Review, booking, preparation, progress and completed job](docs/walkthrough.gif)
+
+</details>
+
+To try it offline, open `demo/index.html` in the extracted repository with the adjacent `dist` folder. File selection reads the name and size. Other metadata is simulated. Changing language or hardware resets the example.
+
+## Compatibility and test coverage
+
+| Component | Beta support |
+| --- | --- |
+| Home Assistant | 2026.12+ with an administrator account. Installation and read-only previews verified on Container 2026.12.3. |
+| Print Manager | Integration **0.2.0-beta.1** with card **0.2.0-beta.2**. |
+| [Anycubic Cloud by ljschmitt](https://github.com/ljschmitt/hass-anycubic_cloud_v3) | Required. Print submission is enabled only on **0.5.7-beta.2** and **0.5.7-beta.5**. |
+| Kobra S1 | Firmware 2.7.3.7 on the reference setup. A complete supervised print with this manager is still pending. |
+| Filament | Single material, external spool or one primary ACE with slots 1–4. Reference setup uses ACE 2 Pro. |
+| Camera | Cloud viewer tested with simulated sessions. Live video needs hardware verification. Optional external Home Assistant camera. |
 
 ## Acknowledgements and camera support
 
@@ -28,11 +58,15 @@ Pair this card with Print Manager integration 0.2.0-beta.1 for all features. The
 - Configure price per kg, price per kWh and average watts in the integration or edit them in **Print options**. Zero leaves a value unspecified. The estimate uses slicer grams and average power across pre-drying and printing. The total requires both components. After completion a continuous W sensor can replace estimated energy with a sample-based calculation over the managed cycle, including cooling when monitored. Filament remains an estimate.
 - Preparation, detected print activity, completion and errors update a persistent notification and the optional notify entity. Use the `anycubic_print_manager_job` event for further automation.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Install through Marketplace (HACS)
 
 In **Settings → Marketplace**, connect GitHub and add `mancioshell/anycubic-print-manager-card` as a custom dashboard repository. Open **Anycubic Print Manager Card**, enable beta versions if needed, select the tagged beta and download it. Install the companion integration first. Reload the browser and select the Print Manager sensor in the card editor. In storage mode the resource is registered automatically.
 
 Use only one installation method. This repository is available as a custom source. An automatic catalog listing is separate.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Install from source
 
@@ -58,6 +92,10 @@ For file management the card sends a multipart upload to the authenticated file 
 
 ## Development
 
-Use Node.js 24 or newer. Run `npm run build` then `npm test`. Build and tests use Node built-ins. Commit `src/` and the regenerated `dist/` file together. Check the [mobile preview](docs/mobile-it.png) and the simulator at different widths. The optional video feature loads the upstream bundle on demand.
+Use Node.js 24 or newer. Run `npm run build:demo` then `npm test`. The Pages workflow publishes the staged `_site/` directory on changes to the demo or bundle. Build and tests use Node built-ins. Commit `src/` and the regenerated `dist/` file together. Check the [mobile preview](docs/mobile-it.png) and the simulator at different widths. The optional video feature loads the upstream bundle on demand.
 
 [GPL-3.0-only](LICENSE). Independent community project.
+
+## Get help and contribute
+
+Use [Discussions](https://github.com/mancioshell/anycubic-print-manager-card/discussions) for setup help and the [issue forms](https://github.com/mancioshell/anycubic-print-manager-card/issues/new/choose) for bugs or feature requests. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before sharing examples. Keep G-code, tokens, device IDs and raw diagnostics private.
