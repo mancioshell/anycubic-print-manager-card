@@ -286,3 +286,84 @@ test("call_service carries the specific manager and requests a reply", async () 
   };
   assert.equal((await instance.service("status")).ok, true);
 });
+
+test("new fields are sent only to a planning-aware manager", () => {
+  const d = {
+    ...helpers.blank({ rates: { price_kg: 22 } }),
+    mode: "finish",
+    at: "2032-01-02T18:00",
+    slot: 2,
+    heat: 60,
+    enqueue: true,
+    dry_by_material: true,
+  };
+  const file = { id: "f", minutes: 70 };
+  const data = helpers.payload(d, file, { planning: 2, ace: true });
+  assert.equal(data.price_kg, 22);
+  assert.equal(data.enqueue, true);
+  assert.equal(data.dry_by_material, true);
+  assert.equal(data.mode, "finish");
+  assert.equal(data.heat_seconds, 3600);
+  assert.equal(data.confirmed, undefined);
+  assert.equal(helpers.payload(d, file, { ace: true }).enqueue, undefined);
+});
+test("reviewing a queued file keeps options, never carries the old confirmation", () => {
+  const c = Object.create(Card.prototype);
+  c.files = [{ id: "file" }];
+  c.a = { caps: { planning: 2, ace: true }, job: null };
+  c.queue = [
+    {
+      file_id: "file",
+      id: "queued",
+      options: { ai_detect: false },
+      heat: 3600,
+      slot: 4,
+      mode: "print",
+      at: "2032-01-02T08:00",
+      minutes: 80,
+    },
+  ];
+  c.loadJob("queued");
+  assert.equal(c.draft.queued_id, "queued");
+  assert.equal(c.draft.ai_detect, false);
+  assert.equal(c.draft.confirmed, undefined);
+  assert.equal(c.draft.heat, 60);
+  assert.equal(c.page, "plan");
+  c.a.job = { phase: "monitoring" };
+  c.loadJob("queued");
+  assert(c.draft.enqueue);
+  c.select("file");
+  assert(!c.draft.queued_id);
+});
+test("viewer is opt-in and accepts only an external camera domain", () => {
+  const c = Object.create(Card.prototype);
+  c.config = { external_camera: "switch.demo" };
+  c.a = { caps: { cloud_camera: true }, live: { online: true } };
+  assert(c.hasCloud);
+  assert.equal(c.external, null);
+  assert.match(c.header(), /data-action="camera"/);
+  assert.doesNotMatch(
+    c.header(),
+    /camera_session|<video|<anycubic-printercard/,
+  );
+  c.config = { external_camera: "camera.demo", hide_cloud_camera: true };
+  assert.equal(c.external, "camera.demo");
+  assert(!c.hasCloud);
+});
+test("history escapes names and distinguishes missing costs", () => {
+  const c = Object.create(Card.prototype);
+  c.a = { zone: "Europe/Rome" };
+  c.files = [];
+  c.history = [
+    {
+      name: "<svg>",
+      phase: "failed",
+      changed: 1,
+      reason: "<img>",
+      cost: { currency: "EUR", filament: 3.27 },
+    },
+  ];
+  const text = c.jobs();
+  assert.doesNotMatch(text, /<svg>|<img>|Total/);
+  assert.match(text, /3.27 EUR/);
+});

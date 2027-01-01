@@ -2,7 +2,8 @@
   display: block;
   min-width: 0;
 }
-ha-card {
+ha-card,
+.viewer {
   --fg: #1a3035;
   --mute: #536a71;
   --line: #dce6e6;
@@ -23,7 +24,8 @@ ha-card {
   overflow: hidden;
   font-variant-numeric: tabular-nums;
 }
-ha-card.dark {
+ha-card.dark,
+.viewer.dark {
   --fg: #edf6f6;
   --surface: #172428;
   --mute: #acc2c4;
@@ -587,5 +589,104 @@ progress {
   }
   h2 {
     font-size: 16px;
+  }
+}
+.viewer {
+  width: min(720px, 92vw);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 16px;
+}
+.viewer::backdrop {
+  background: #051f2999;
+}
+.viewer:not([open]) {
+  display: none;
+}
+.viewer .choices {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.viewer .screen:not(:empty) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16/9;
+  background: #071e28;
+  color: white;
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+  padding: 12px;
+}
+.timeline,
+.rates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.timeline {
+  background: var(--wash);
+  padding: 12px;
+  border-radius: 12px;
+  color: var(--green);
+  margin-top: 12px;
+}
+.timeline em {
+  display: block;
+  color: var(--mute);
+}
+.timeline b {
+  font-size: 13px;
+}
+.rates label {
+  font-size: 12px;
+  min-width: 0;
+}
+.rates input {
+  min-width: 0;
+}
+.hold {
+  margin-top: 14px;
+}
+.reservation {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.reservation p {
+  margin: 5px 0 9px;
+}
+.reservation .line {
+  flex-wrap: wrap;
+}
+.expenses b {
+  color: var(--green);
+}
+@container (max-width:535px) {
+  .modes:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .timeline {
+    grid-template-columns: 1fr;
+  }
+  .timeline > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+}
+@container (max-width:420px) {
+  header {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  header .logo {
+    display: none;
+  }
+  .rates {
+    grid-template-columns: 1fr;
   }
 }

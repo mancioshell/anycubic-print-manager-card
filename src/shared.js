@@ -61,6 +61,8 @@ const labels = {
   now: ["Now", "Subito"],
   power: ["Power on at", "Accendi alle"],
   print: ["Print from", "Stampa dalle"],
+  finish: ["Finish by", "Fine prevista"],
+  queued: ["Awaiting confirmation", "Da confermare"],
   plan: ["New print", "Nuova stampa"],
   library: ["Library", "Archivio"],
   activity: ["Activity", "Attività"],
@@ -133,8 +135,15 @@ function bed(item) {
    <g transform="translate(-13 13)" fill="#5ed5b5" stroke="#087467" stroke-width="3">${paths}</g>
    </g>${!paths ? '<text x="127" y="95" text-anchor="middle" fill="#225f58" font-size="26">?</text>' : ""}</svg>`;
 }
-function blank() {
+function blank(caps) {
   return {
+    enqueue: false,
+    queued_id: "",
+    dry_by_material: false,
+    price_kg: 0,
+    price_kwh: 0,
+    average_watts: 0,
+    ...caps?.rates,
     mode: "now",
     at: "",
     minutes: 0,
@@ -153,6 +162,13 @@ function payload(d, item, caps) {
     power_off: !!(caps.plug && d.power_off),
   };
   if (caps.ace) out.slot = d.slot;
+  if (caps.planning >= 2) {
+    if (d.enqueue) out.enqueue = true;
+    if (d.queued_id) out.queued_id = d.queued_id;
+    if (d.dry_by_material && caps.ace) out.dry_by_material = true;
+    for (const k of ["price_kg", "price_kwh", "average_watts"])
+      out[k] = d[k] || 0;
+  }
   if (d.mode !== "now") out.at = d.at;
   for (const key of flags) out[key] = d[key];
   return out;

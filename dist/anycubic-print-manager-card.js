@@ -1,7 +1,7 @@
 /* Anycubic Print Manager Card | GPL-3.0-only */
 (()=>{
 "use strict";
-const styles = ":host {\n  display: block;\n  min-width: 0;\n}\nha-card {\n  --fg: #1a3035;\n  --mute: #536a71;\n  --line: #dce6e6;\n  --surface: #fff;\n  --soft: #f3f7f7;\n  --green: #006f62;\n  --wash: #e1f6ef;\n  --warn: #a6342b;\n  --red: #fff2eb;\n  display: block;\n  container-type: inline-size;\n  font: 14px/1.45 var(--primary-font-family, system-ui, sans-serif);\n  color: var(--fg);\n  background: var(--surface);\n  border: 1px solid var(--line);\n  border-radius: var(--ha-card-border-radius, 21px);\n  box-shadow: 0 6px 24px #0e42390a;\n  overflow: hidden;\n  font-variant-numeric: tabular-nums;\n}\nha-card.dark {\n  --fg: #edf6f6;\n  --surface: #172428;\n  --mute: #acc2c4;\n  --soft: #203337;\n  --line: #30474b;\n  --green: #73e0c3;\n  --wash: #143e38;\n  --warn: #ffada2;\n  --red: #4a2929;\n  color-scheme: dark;\n}\n* {\n  box-sizing: border-box;\n}\nbutton,\ninput {\n  font: inherit;\n  color: inherit;\n  min-width: 0;\n  max-width: 100%;\n}\nbutton,\nsummary,\n.line,\nheader,\n.metrics,\nnav,\n.modes,\n.slots,\n.preview,\n.chip,\n.consent {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n}\nbutton,\nsummary {\n  border: 0;\n  background: transparent;\n  cursor: pointer;\n  font-weight: 600;\n  justify-content: center;\n  line-height: 1.3;\n}\nbutton {\n  border-radius: 10px;\n  padding: 9px;\n  min-height: 38px;\n  transition: background 0.16s;\n}\nbutton:hover:not(:disabled),\nsummary:hover {\n  background: var(--soft);\n}\nbutton:disabled {\n  opacity: 0.55;\n  cursor: default;\n}\nbutton:focus-visible,\nsummary:focus-visible,\ninput:focus-visible {\n  outline: 2px solid var(--green);\n  outline-offset: -2px;\n}\n.grow {\n  flex: 1;\n  min-width: 0;\n}\nh2,\nh3,\nh4,\np {\n  margin: 0;\n  overflow-wrap: anywhere;\n}\nh2 {\n  font-size: 21px;\n  letter-spacing: -0.7px;\n  line-height: 1.25;\n}\nh3 {\n  font-size: 16px;\n  letter-spacing: -0.3px;\n}\nh4 {\n  font-size: 14px;\n  font-weight: 650;\n}\np,\nem,\n.muted,\nlabel,\nsmall,\n.metrics span {\n  color: var(--mute);\n}\np {\n  font-size: 13px;\n  margin: 6px 0 12px;\n}\nsmall {\n  font-size: 10px;\n  font-weight: 750;\n  letter-spacing: 1.4px;\n}\nem {\n  display: block;\n  font-size: 12px;\n  font-style: normal;\n  font-weight: 450;\n}\nstrong,\n.link {\n  color: var(--green);\n}\n.icon {\n  width: 18px;\n  height: 18px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.8;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  flex: none;\n}\nheader {\n  padding: 21px 23px 16px;\n  gap: 12px;\n}\n.logo {\n  width: 44px;\n  display: grid;\n  flex: none;\n}\n.chip {\n  padding: 6px 11px;\n  background: var(--soft);\n  border-radius: 30px;\n  font-weight: 600;\n  font-size: 12px;\n  gap: 7px;\n}\n.chip i {\n  height: 7px;\n  width: 7px;\n  border-radius: 50%;\n  background: currentColor;\n}\n.green {\n  color: var(--green);\n  background: var(--wash);\n}\n.metrics {\n  margin: 0 22px 10px;\n  padding: 14px 0;\n  border-radius: 13px;\n  background: var(--soft);\n  gap: 0;\n}\n.metrics div {\n  display: grid;\n  flex: 1;\n  grid-template-columns: auto auto;\n  align-items: center;\n  column-gap: 8px;\n  justify-content: center;\n}\n.metrics div + div {\n  border-left: 1px solid var(--line);\n}\n.metrics .icon {\n  grid-row: span 2;\n  color: var(--green);\n  height: 22px;\n  width: 22px;\n}\n.metrics span {\n  font-size: 12px;\n}\n.metrics b {\n  font-size: 17px;\n}\n.metrics em {\n  display: inline;\n}\nnav {\n  gap: 0;\n  padding: 0 16px;\n  border-bottom: 1px solid var(--line);\n}\nnav button {\n  flex: 1;\n  min-height: 48px;\n  color: var(--mute);\n  border-bottom: 3px solid transparent;\n  border-radius: 0;\n  font-size: 14px;\n}\nnav button.current {\n  color: var(--green);\n  border-color: var(--green);\n}\nsup {\n  background: var(--soft);\n  padding: 2px 6px;\n  border-radius: 6px;\n  font-size: 11px;\n}\nmain {\n  padding: 18px 22px 22px;\n}\n.columns {\n  display: grid;\n  gap: 20px;\n  grid-template-columns: minmax(0, 1fr);\n}\n.columns > div > h4,\n.columns > div > .line {\n  min-height: 34px;\n  display: flex;\n  align-items: center;\n}\n.link {\n  padding: 4px 6px;\n  min-height: 30px;\n  font-size: 13px;\n}\n.preview {\n  margin: 7px 0 13px;\n  border: 1px solid var(--line);\n  border-radius: 14px;\n  overflow: hidden;\n  gap: 0;\n}\n.plate {\n  width: 34%;\n  align-self: stretch;\n  background:\n    radial-gradient(#91bdb744 0.85px, transparent 1px) 0 0/10px 10px,\n    #e6f4f1;\n  display: grid;\n  align-content: center;\n  justify-items: center;\n  padding: 7px;\n}\n.plate small {\n  font-size: 9px;\n  color: #42736b;\n}\n.bed {\n  width: 100%;\n  max-width: 158px;\n}\n.info {\n  padding: 14px;\n}\n.info h3 {\n  margin: 4px 0;\n}\n.info small {\n  letter-spacing: 1px;\n}\n.muted {\n  font-size: 12px;\n}\n.filemeta {\n  font-weight: 620;\n  gap: 5px;\n  font-size: 13px;\n  margin-top: 12px;\n  flex-wrap: wrap;\n}\n.filemeta .icon {\n  color: var(--green);\n  width: 16px;\n}\n.filemeta .icon + .icon {\n  margin-left: 7px;\n}\n.slots,\n.modes {\n  gap: 6px;\n  margin-top: 7px;\n}\n.slots button,\n.modes button {\n  flex: 1;\n  font-size: 13px;\n  gap: 7px;\n}\n.slots button {\n  border: 1px solid var(--line);\n  padding: 11px 3px;\n  text-align: left;\n  overflow-wrap: anywhere;\n}\n.slots button.selected {\n  border-color: var(--green);\n  box-shadow: inset 0 0 0 0.5px var(--green);\n  color: var(--green);\n  background: var(--wash);\n}\n.spool {\n  display: block;\n  background: var(--filament);\n  width: 17px;\n  height: 17px;\n  border-radius: 50%;\n  flex: none;\n  box-shadow: 0 0 0 1px #73838c55;\n  position: relative;\n}\n.spool:after {\n  content: \"\";\n  position: absolute;\n  inset: 5px;\n  border-radius: 50%;\n  background: var(--surface);\n}\n.slots em {\n  margin-top: 3px;\n  font-size: 11px;\n}\n.modes {\n  background: var(--soft);\n  padding: 4px;\n  border-radius: 12px;\n}\n.modes button {\n  color: var(--mute);\n  padding: 7px 3px;\n}\n.modes button.selected {\n  background: var(--surface);\n  color: var(--green);\n  box-shadow: 0 1px 5px #163c391c;\n}\nlabel {\n  display: block;\n  margin-top: 14px;\n  font-size: 13px;\n  font-weight: 550;\n}\n.right {\n  float: right;\n  color: var(--green);\n}\n/* Keep the native file chooser hidden behind the upload button. */\ninput[type=\"number\"],\ninput[type=\"datetime-local\"] {\n  background: var(--surface);\n  border-radius: 10px;\n  border: 1px solid var(--line);\n  height: 42px;\n  width: 100%;\n  padding: 0 12px;\n  margin: 6px 0 0;\n  color: var(--fg);\n  font-size: 15px;\n  display: block;\n}\ninput[type=\"checkbox\"] {\n  width: 18px;\n  height: 18px;\n  margin: 0;\n  flex: none;\n  accent-color: #077868;\n}\ndetails {\n  margin-top: 14px;\n  border: 1px solid var(--line);\n  border-radius: 12px;\n}\nsummary {\n  padding: 12px;\n  list-style: none;\n  border-radius: 12px;\n}\nsummary::-webkit-details-marker {\n  display: none;\n}\ndetails[open] summary .icon:last-child {\n  transform: rotate(180deg);\n}\n.inputs {\n  padding: 0 14px 16px;\n}\n.inputs label {\n  color: var(--fg);\n}\n.wide {\n  width: 100%;\n  min-height: 46px;\n  border-radius: 12px;\n}\n.primary {\n  margin-top: 20px;\n  background: #08786b;\n  color: #fff;\n}\n.primary:hover:not(:disabled) {\n  background: #056056;\n}\n.outline {\n  color: var(--green);\n  border: 1px dashed var(--green);\n}\n.row {\n  border-top: 1px solid var(--line);\n  margin-top: 6px;\n  padding: 6px 0;\n}\n.filebtn {\n  text-align: left;\n  overflow-wrap: anywhere;\n}\n.filebtn em {\n  margin-top: 5px;\n}\n.danger {\n  color: var(--warn);\n  border-color: var(--warn);\n}\n.error {\n  color: var(--warn);\n  background: var(--red);\n  padding: 12px;\n  border-radius: 10px;\n}\n.summary {\n  padding: 12px;\n  background: var(--soft);\n  border-radius: 12px;\n  overflow-wrap: anywhere;\n}\n.summary p:last-child {\n  margin-bottom: 0;\n}\n.consent {\n  align-items: flex-start;\n  color: var(--fg);\n}\nprogress {\n  width: 80%;\n  accent-color: var(--green);\n}\n.sr {\n  position: absolute;\n  height: 1px;\n  width: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n}\n@container (min-width:755px) {\n  .columns {\n    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);\n    gap: 38px;\n  }\n  .columns > div:nth-child(2) {\n    position: relative;\n  }\n  .columns > div:nth-child(2):before {\n    content: \"\";\n    position: absolute;\n    left: -19px;\n    top: 6px;\n    height: calc(100% - 6px);\n    border-left: 1px solid var(--line);\n  }\n  .primary {\n    max-width: 340px;\n    margin-left: auto;\n  }\n  .plate {\n    min-height: 150px;\n  }\n  main > .preview {\n    max-width: 550px;\n  }\n}\n@container (max-width:470px) {\n  header {\n    gap: 8px;\n    padding: 15px 13px;\n  }\n  h2 {\n    font-size: 18px;\n  }\n  .logo {\n    width: 37px;\n  }\n  nav {\n    padding: 0 6px;\n  }\n  nav button {\n    font-size: 12px;\n    gap: 4px;\n    padding: 3px;\n  }\n  nav button .icon,\n  .metrics .icon {\n    display: none;\n  }\n  .metrics {\n    margin: 0 12px 8px;\n    padding: 9px 0;\n  }\n  .metrics div {\n    grid-template-columns: auto;\n    text-align: center;\n  }\n  .metrics b {\n    font-size: 15px;\n  }\n  .metrics span,\n  .metrics em {\n    font-size: 11px;\n  }\n  main {\n    padding: 12px 13px 15px;\n  }\n  .info {\n    padding: 11px;\n  }\n  .info h3 {\n    font-size: 14px;\n  }\n  .slots button {\n    flex-direction: column;\n    text-align: center;\n    padding: 9px 2px;\n    font-size: 12px;\n  }\n  .modes button,\n  .filemeta {\n    font-size: 12px;\n  }\n  .chip {\n    padding: 5px 8px;\n    font-size: 11px;\n  }\n  .columns {\n    gap: 13px;\n  }\n}\n@container (max-width:350px) {\n  .chip i,\n  nav sup,\n  .plate small {\n    display: none;\n  }\n  .plate {\n    width: 27%;\n  }\n  .filemeta .icon {\n    display: none;\n  }\n  .slots {\n    gap: 3px;\n  }\n  h2 {\n    font-size: 16px;\n  }\n}\n";
+const styles = ":host {\n  display: block;\n  min-width: 0;\n}\nha-card,\n.viewer {\n  --fg: #1a3035;\n  --mute: #536a71;\n  --line: #dce6e6;\n  --surface: #fff;\n  --soft: #f3f7f7;\n  --green: #006f62;\n  --wash: #e1f6ef;\n  --warn: #a6342b;\n  --red: #fff2eb;\n  display: block;\n  container-type: inline-size;\n  font: 14px/1.45 var(--primary-font-family, system-ui, sans-serif);\n  color: var(--fg);\n  background: var(--surface);\n  border: 1px solid var(--line);\n  border-radius: var(--ha-card-border-radius, 21px);\n  box-shadow: 0 6px 24px #0e42390a;\n  overflow: hidden;\n  font-variant-numeric: tabular-nums;\n}\nha-card.dark,\n.viewer.dark {\n  --fg: #edf6f6;\n  --surface: #172428;\n  --mute: #acc2c4;\n  --soft: #203337;\n  --line: #30474b;\n  --green: #73e0c3;\n  --wash: #143e38;\n  --warn: #ffada2;\n  --red: #4a2929;\n  color-scheme: dark;\n}\n* {\n  box-sizing: border-box;\n}\nbutton,\ninput {\n  font: inherit;\n  color: inherit;\n  min-width: 0;\n  max-width: 100%;\n}\nbutton,\nsummary,\n.line,\nheader,\n.metrics,\nnav,\n.modes,\n.slots,\n.preview,\n.chip,\n.consent {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n}\nbutton,\nsummary {\n  border: 0;\n  background: transparent;\n  cursor: pointer;\n  font-weight: 600;\n  justify-content: center;\n  line-height: 1.3;\n}\nbutton {\n  border-radius: 10px;\n  padding: 9px;\n  min-height: 38px;\n  transition: background 0.16s;\n}\nbutton:hover:not(:disabled),\nsummary:hover {\n  background: var(--soft);\n}\nbutton:disabled {\n  opacity: 0.55;\n  cursor: default;\n}\nbutton:focus-visible,\nsummary:focus-visible,\ninput:focus-visible {\n  outline: 2px solid var(--green);\n  outline-offset: -2px;\n}\n.grow {\n  flex: 1;\n  min-width: 0;\n}\nh2,\nh3,\nh4,\np {\n  margin: 0;\n  overflow-wrap: anywhere;\n}\nh2 {\n  font-size: 21px;\n  letter-spacing: -0.7px;\n  line-height: 1.25;\n}\nh3 {\n  font-size: 16px;\n  letter-spacing: -0.3px;\n}\nh4 {\n  font-size: 14px;\n  font-weight: 650;\n}\np,\nem,\n.muted,\nlabel,\nsmall,\n.metrics span {\n  color: var(--mute);\n}\np {\n  font-size: 13px;\n  margin: 6px 0 12px;\n}\nsmall {\n  font-size: 10px;\n  font-weight: 750;\n  letter-spacing: 1.4px;\n}\nem {\n  display: block;\n  font-size: 12px;\n  font-style: normal;\n  font-weight: 450;\n}\nstrong,\n.link {\n  color: var(--green);\n}\n.icon {\n  width: 18px;\n  height: 18px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.8;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  flex: none;\n}\nheader {\n  padding: 21px 23px 16px;\n  gap: 12px;\n}\n.logo {\n  width: 44px;\n  display: grid;\n  flex: none;\n}\n.chip {\n  padding: 6px 11px;\n  background: var(--soft);\n  border-radius: 30px;\n  font-weight: 600;\n  font-size: 12px;\n  gap: 7px;\n}\n.chip i {\n  height: 7px;\n  width: 7px;\n  border-radius: 50%;\n  background: currentColor;\n}\n.green {\n  color: var(--green);\n  background: var(--wash);\n}\n.metrics {\n  margin: 0 22px 10px;\n  padding: 14px 0;\n  border-radius: 13px;\n  background: var(--soft);\n  gap: 0;\n}\n.metrics div {\n  display: grid;\n  flex: 1;\n  grid-template-columns: auto auto;\n  align-items: center;\n  column-gap: 8px;\n  justify-content: center;\n}\n.metrics div + div {\n  border-left: 1px solid var(--line);\n}\n.metrics .icon {\n  grid-row: span 2;\n  color: var(--green);\n  height: 22px;\n  width: 22px;\n}\n.metrics span {\n  font-size: 12px;\n}\n.metrics b {\n  font-size: 17px;\n}\n.metrics em {\n  display: inline;\n}\nnav {\n  gap: 0;\n  padding: 0 16px;\n  border-bottom: 1px solid var(--line);\n}\nnav button {\n  flex: 1;\n  min-height: 48px;\n  color: var(--mute);\n  border-bottom: 3px solid transparent;\n  border-radius: 0;\n  font-size: 14px;\n}\nnav button.current {\n  color: var(--green);\n  border-color: var(--green);\n}\nsup {\n  background: var(--soft);\n  padding: 2px 6px;\n  border-radius: 6px;\n  font-size: 11px;\n}\nmain {\n  padding: 18px 22px 22px;\n}\n.columns {\n  display: grid;\n  gap: 20px;\n  grid-template-columns: minmax(0, 1fr);\n}\n.columns > div > h4,\n.columns > div > .line {\n  min-height: 34px;\n  display: flex;\n  align-items: center;\n}\n.link {\n  padding: 4px 6px;\n  min-height: 30px;\n  font-size: 13px;\n}\n.preview {\n  margin: 7px 0 13px;\n  border: 1px solid var(--line);\n  border-radius: 14px;\n  overflow: hidden;\n  gap: 0;\n}\n.plate {\n  width: 34%;\n  align-self: stretch;\n  background:\n    radial-gradient(#91bdb744 0.85px, transparent 1px) 0 0/10px 10px,\n    #e6f4f1;\n  display: grid;\n  align-content: center;\n  justify-items: center;\n  padding: 7px;\n}\n.plate small {\n  font-size: 9px;\n  color: #42736b;\n}\n.bed {\n  width: 100%;\n  max-width: 158px;\n}\n.info {\n  padding: 14px;\n}\n.info h3 {\n  margin: 4px 0;\n}\n.info small {\n  letter-spacing: 1px;\n}\n.muted {\n  font-size: 12px;\n}\n.filemeta {\n  font-weight: 620;\n  gap: 5px;\n  font-size: 13px;\n  margin-top: 12px;\n  flex-wrap: wrap;\n}\n.filemeta .icon {\n  color: var(--green);\n  width: 16px;\n}\n.filemeta .icon + .icon {\n  margin-left: 7px;\n}\n.slots,\n.modes {\n  gap: 6px;\n  margin-top: 7px;\n}\n.slots button,\n.modes button {\n  flex: 1;\n  font-size: 13px;\n  gap: 7px;\n}\n.slots button {\n  border: 1px solid var(--line);\n  padding: 11px 3px;\n  text-align: left;\n  overflow-wrap: anywhere;\n}\n.slots button.selected {\n  border-color: var(--green);\n  box-shadow: inset 0 0 0 0.5px var(--green);\n  color: var(--green);\n  background: var(--wash);\n}\n.spool {\n  display: block;\n  background: var(--filament);\n  width: 17px;\n  height: 17px;\n  border-radius: 50%;\n  flex: none;\n  box-shadow: 0 0 0 1px #73838c55;\n  position: relative;\n}\n.spool:after {\n  content: \"\";\n  position: absolute;\n  inset: 5px;\n  border-radius: 50%;\n  background: var(--surface);\n}\n.slots em {\n  margin-top: 3px;\n  font-size: 11px;\n}\n.modes {\n  background: var(--soft);\n  padding: 4px;\n  border-radius: 12px;\n}\n.modes button {\n  color: var(--mute);\n  padding: 7px 3px;\n}\n.modes button.selected {\n  background: var(--surface);\n  color: var(--green);\n  box-shadow: 0 1px 5px #163c391c;\n}\nlabel {\n  display: block;\n  margin-top: 14px;\n  font-size: 13px;\n  font-weight: 550;\n}\n.right {\n  float: right;\n  color: var(--green);\n}\n/* Keep the native file chooser hidden behind the upload button. */\ninput[type=\"number\"],\ninput[type=\"datetime-local\"] {\n  background: var(--surface);\n  border-radius: 10px;\n  border: 1px solid var(--line);\n  height: 42px;\n  width: 100%;\n  padding: 0 12px;\n  margin: 6px 0 0;\n  color: var(--fg);\n  font-size: 15px;\n  display: block;\n}\ninput[type=\"checkbox\"] {\n  width: 18px;\n  height: 18px;\n  margin: 0;\n  flex: none;\n  accent-color: #077868;\n}\ndetails {\n  margin-top: 14px;\n  border: 1px solid var(--line);\n  border-radius: 12px;\n}\nsummary {\n  padding: 12px;\n  list-style: none;\n  border-radius: 12px;\n}\nsummary::-webkit-details-marker {\n  display: none;\n}\ndetails[open] summary .icon:last-child {\n  transform: rotate(180deg);\n}\n.inputs {\n  padding: 0 14px 16px;\n}\n.inputs label {\n  color: var(--fg);\n}\n.wide {\n  width: 100%;\n  min-height: 46px;\n  border-radius: 12px;\n}\n.primary {\n  margin-top: 20px;\n  background: #08786b;\n  color: #fff;\n}\n.primary:hover:not(:disabled) {\n  background: #056056;\n}\n.outline {\n  color: var(--green);\n  border: 1px dashed var(--green);\n}\n.row {\n  border-top: 1px solid var(--line);\n  margin-top: 6px;\n  padding: 6px 0;\n}\n.filebtn {\n  text-align: left;\n  overflow-wrap: anywhere;\n}\n.filebtn em {\n  margin-top: 5px;\n}\n.danger {\n  color: var(--warn);\n  border-color: var(--warn);\n}\n.error {\n  color: var(--warn);\n  background: var(--red);\n  padding: 12px;\n  border-radius: 10px;\n}\n.summary {\n  padding: 12px;\n  background: var(--soft);\n  border-radius: 12px;\n  overflow-wrap: anywhere;\n}\n.summary p:last-child {\n  margin-bottom: 0;\n}\n.consent {\n  align-items: flex-start;\n  color: var(--fg);\n}\nprogress {\n  width: 80%;\n  accent-color: var(--green);\n}\n.sr {\n  position: absolute;\n  height: 1px;\n  width: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n}\n@container (min-width:755px) {\n  .columns {\n    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);\n    gap: 38px;\n  }\n  .columns > div:nth-child(2) {\n    position: relative;\n  }\n  .columns > div:nth-child(2):before {\n    content: \"\";\n    position: absolute;\n    left: -19px;\n    top: 6px;\n    height: calc(100% - 6px);\n    border-left: 1px solid var(--line);\n  }\n  .primary {\n    max-width: 340px;\n    margin-left: auto;\n  }\n  .plate {\n    min-height: 150px;\n  }\n  main > .preview {\n    max-width: 550px;\n  }\n}\n@container (max-width:470px) {\n  header {\n    gap: 8px;\n    padding: 15px 13px;\n  }\n  h2 {\n    font-size: 18px;\n  }\n  .logo {\n    width: 37px;\n  }\n  nav {\n    padding: 0 6px;\n  }\n  nav button {\n    font-size: 12px;\n    gap: 4px;\n    padding: 3px;\n  }\n  nav button .icon,\n  .metrics .icon {\n    display: none;\n  }\n  .metrics {\n    margin: 0 12px 8px;\n    padding: 9px 0;\n  }\n  .metrics div {\n    grid-template-columns: auto;\n    text-align: center;\n  }\n  .metrics b {\n    font-size: 15px;\n  }\n  .metrics span,\n  .metrics em {\n    font-size: 11px;\n  }\n  main {\n    padding: 12px 13px 15px;\n  }\n  .info {\n    padding: 11px;\n  }\n  .info h3 {\n    font-size: 14px;\n  }\n  .slots button {\n    flex-direction: column;\n    text-align: center;\n    padding: 9px 2px;\n    font-size: 12px;\n  }\n  .modes button,\n  .filemeta {\n    font-size: 12px;\n  }\n  .chip {\n    padding: 5px 8px;\n    font-size: 11px;\n  }\n  .columns {\n    gap: 13px;\n  }\n}\n@container (max-width:350px) {\n  .chip i,\n  nav sup,\n  .plate small {\n    display: none;\n  }\n  .plate {\n    width: 27%;\n  }\n  .filemeta .icon {\n    display: none;\n  }\n  .slots {\n    gap: 3px;\n  }\n  h2 {\n    font-size: 16px;\n  }\n}\n.viewer {\n  width: min(720px, 92vw);\n  max-height: 90dvh;\n  overflow: auto;\n  padding: 16px;\n}\n.viewer::backdrop {\n  background: #051f2999;\n}\n.viewer:not([open]) {\n  display: none;\n}\n.viewer .choices {\n  margin: 12px 0;\n  flex-wrap: wrap;\n}\n.viewer .screen:not(:empty) {\n  position: relative;\n  display: grid;\n  place-items: center;\n  aspect-ratio: 16/9;\n  background: #071e28;\n  color: white;\n  border-radius: 12px;\n  overflow: hidden;\n  text-align: center;\n  padding: 12px;\n}\n.timeline,\n.rates {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 10px;\n}\n.timeline {\n  background: var(--wash);\n  padding: 12px;\n  border-radius: 12px;\n  color: var(--green);\n  margin-top: 12px;\n}\n.timeline em {\n  display: block;\n  color: var(--mute);\n}\n.timeline b {\n  font-size: 13px;\n}\n.rates label {\n  font-size: 12px;\n  min-width: 0;\n}\n.rates input {\n  min-width: 0;\n}\n.hold {\n  margin-top: 14px;\n}\n.reservation {\n  padding: 14px 0;\n  border-top: 1px solid var(--line);\n  overflow-wrap: anywhere;\n}\n.reservation p {\n  margin: 5px 0 9px;\n}\n.reservation .line {\n  flex-wrap: wrap;\n}\n.expenses b {\n  color: var(--green);\n}\n@container (max-width:535px) {\n  .modes:has(button:nth-child(4)) {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n  }\n  .timeline {\n    grid-template-columns: 1fr;\n  }\n  .timeline > div {\n    display: flex;\n    justify-content: space-between;\n    gap: 4px;\n    flex-wrap: wrap;\n  }\n}\n@container (max-width:420px) {\n  header {\n    gap: 6px;\n    flex-wrap: wrap;\n  }\n  header .logo {\n    display: none;\n  }\n  .rates {\n    grid-template-columns: 1fr;\n  }\n}\n";
 const DOMAIN = "anycubic_print_manager",
   TAG = "anycubic-print-manager-card";
 const escape = (s) =>
@@ -65,6 +65,8 @@ const labels = {
   now: ["Now", "Subito"],
   power: ["Power on at", "Accendi alle"],
   print: ["Print from", "Stampa dalle"],
+  finish: ["Finish by", "Fine prevista"],
+  queued: ["Awaiting confirmation", "Da confermare"],
   plan: ["New print", "Nuova stampa"],
   library: ["Library", "Archivio"],
   activity: ["Activity", "Attività"],
@@ -137,8 +139,15 @@ function bed(item) {
    <g transform="translate(-13 13)" fill="#5ed5b5" stroke="#087467" stroke-width="3">${paths}</g>
    </g>${!paths ? '<text x="127" y="95" text-anchor="middle" fill="#225f58" font-size="26">?</text>' : ""}</svg>`;
 }
-function blank() {
+function blank(caps) {
   return {
+    enqueue: false,
+    queued_id: "",
+    dry_by_material: false,
+    price_kg: 0,
+    price_kwh: 0,
+    average_watts: 0,
+    ...caps?.rates,
     mode: "now",
     at: "",
     minutes: 0,
@@ -157,9 +166,138 @@ function payload(d, item, caps) {
     power_off: !!(caps.plug && d.power_off),
   };
   if (caps.ace) out.slot = d.slot;
+  if (caps.planning >= 2) {
+    if (d.enqueue) out.enqueue = true;
+    if (d.queued_id) out.queued_id = d.queued_id;
+    if (d.dry_by_material && caps.ace) out.dry_by_material = true;
+    for (const k of ["price_kg", "price_kwh", "average_watts"])
+      out[k] = d[k] || 0;
+  }
   if (d.mode !== "now") out.at = d.at;
   for (const key of flags) out[key] = d[key];
   return out;
+}
+
+// Reuse the viewer served by ljschmitt's Anycubic Cloud. No SDK or credentials here.
+const CLOUD_VIEWER = "anycubic-printercard-camera_view";
+class CameraDialog {
+  constructor(card) {
+    this.card = card;
+    this.node = document.createElement("dialog");
+    this.node.className = card.h.themes?.darkMode ? "viewer dark" : "viewer";
+    this.node.setAttribute(
+      "aria-label",
+      card.t("Printer camera", "Videocamera stampante"),
+    );
+    this.node.addEventListener("close", () => this.stop());
+    this.node.addEventListener("cancel", () => this.stop());
+    this.visibility = () => {
+      if (document.hidden) this.stop();
+    };
+  }
+  open() {
+    const c = this.card,
+      t = c.t.bind(c);
+    this.node.innerHTML = `<div class="line"><h3 class="grow">${escape(c.a.printer_name)}</h3><button data-close>${t("Close", "Chiudi")}</button></div>
+   <div class="line choices">${c.hasCloud ? `<button data-play class="primary">${icon("camera")} Anycubic Cloud</button>` : ""}
+   ${c.external ? `<button data-ext class="outline">${t("External camera", "Videocamera esterna")}</button>` : ""}</div>
+   <div class="screen" role="status"></div><p>${t("Choose a source to start live video. Close to disconnect.", "Scegli una sorgente per avviare il video. Chiudi per disconnetterti.")}</p>`;
+    this.node.querySelector("[data-close]").onclick = () => this.stop();
+    const play = this.node.querySelector("[data-play]");
+    if (play) play.onclick = () => this.play(play);
+    const ext = this.node.querySelector("[data-ext]");
+    if (ext)
+      ext.onclick = () => {
+        this.stop();
+        c.openExternal();
+      };
+    c.shadowRoot.append(this.node);
+    document.addEventListener("visibilitychange", this.visibility);
+    this.node.showModal();
+  }
+  stop() {
+    this.cancelled = true;
+    clearTimeout(this.timeout);
+    document.removeEventListener("visibilitychange", this.visibility);
+    if (this.node.open) this.node.close();
+    this.node.replaceChildren();
+    this.node.remove();
+    if (this.card.viewer === this) this.card.viewer = null;
+  }
+  async play(button) {
+    const c = this.card,
+      screen = this.node.querySelector(".screen"),
+      t = c.t.bind(c);
+    if (button.disabled || this.cancelled) return;
+    screen.replaceChildren();
+    if (!window.isSecureContext) {
+      screen.textContent = t(
+        "Open Home Assistant over HTTPS or localhost to play cloud video.",
+        "Apri Home Assistant tramite HTTPS o localhost per il video Cloud.",
+      );
+      return;
+    }
+    if (!connected(c.a.live)) {
+      screen.textContent = t(
+        "Printer offline. Check its connection and try again.",
+        "Stampante non in linea. Verifica la connessione e riprova.",
+      );
+      return;
+    }
+    button.disabled = true;
+    screen.textContent = t(
+      "Loading the Anycubic player…",
+      "Caricamento lettore Anycubic…",
+    );
+    try {
+      const [route] = await Promise.race([
+        Promise.all([
+          c.service("camera_info"),
+          customElements.get(CLOUD_VIEWER)
+            ? null
+            : import("/anycubic-cloud-card.js"),
+        ]),
+        new Promise((_, reject) => {
+          this.timeout = setTimeout(() => reject(Error()), 15000);
+        }),
+      ]);
+      if (
+        this.cancelled ||
+        !this.node.open ||
+        !c.isConnected ||
+        !c.h.user?.is_admin
+      )
+        return;
+      if (
+        !customElements.get(CLOUD_VIEWER) ||
+        !route.config_entry ||
+        !Number.isSafeInteger(route.printer_id) ||
+        route.printer_id <= 0
+      )
+        throw Error();
+      const player = document.createElement(CLOUD_VIEWER);
+      Object.assign(player, {
+        hass: c.h,
+        language: c.it ? "it" : "en",
+        configEntryId: route.config_entry,
+        printerId: String(route.printer_id),
+        showControls: true,
+        showVideo: true,
+        toggleVideo: () => this.stop(),
+      });
+      screen.replaceChildren(player);
+      button.textContent = t("Reconnect", "Riconnetti");
+    } catch {
+      if (!this.cancelled)
+        screen.textContent = t(
+          "Player unavailable. Check Anycubic Cloud and retry.",
+          "Lettore non disponibile. Controlla Anycubic Cloud e riprova.",
+        );
+    } finally {
+      clearTimeout(this.timeout);
+      button.disabled = false;
+    }
+  }
 }
 
 class PrintViews extends HTMLElement {
@@ -171,6 +309,107 @@ class PrintViews extends HTMLElement {
   }
   button(action, title, css = "", value = "", disabled = false) {
     return `<button type="button" class="${css}" data-action="${action}" data-value="${escape(value)}" ${disabled || this.busy ? "disabled" : ""}>${title}</button>`;
+  }
+
+  get hasCloud() {
+    return this.a.caps.cloud_camera && !this.config?.hide_cloud_camera;
+  }
+  get external() {
+    const id = this.config?.external_camera || this.a.caps.camera;
+    return /^camera\.[a-z0-9_]+$/.test(id) ? id : null;
+  }
+  get autoMinutes() {
+    const material = this.file?.material;
+    return (
+      this.a.caps.drying_minutes?.[
+        /^PLA(\+| PLUS)?$/.test(material) ? "PLA" : material
+      ] || 0
+    );
+  }
+  timing(stamp) {
+    if (!stamp) return "–";
+    return escape(
+      new Date(stamp * 1000).toLocaleString(this.it ? "it-IT" : "en-GB", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: this.a.zone,
+      }),
+    );
+  }
+  costInputs() {
+    const t = this.t.bind(this),
+      unit = escape(this.a.caps.currency);
+    return `<h4>${t("Cost estimate", "Stima costi")} · ${unit}</h4>
+ <div class="rates">${[
+   ["price_kg", t("Filament / kg", "Filamento / kg")],
+   ["price_kwh", t("Energy / kWh", "Energia / kWh")],
+   ["average_watts", t("Avg. W", "W medi")],
+ ]
+   .map(
+     ([k, label]) =>
+       `<label>${label}<input data-field="${k}" type="number" step="any" min="0" placeholder="–" value="${escape(this.draft[k] || "")}"></label>`,
+   )
+   .join("")}</div>
+ <p>${t("Optional. Enter average watts across drying and printing.", "Facoltativo. Indica i watt medi durante asciugatura e stampa.")}</p>`;
+  }
+  expenses(j) {
+    const c = j?.meter_cost || j?.cost,
+      t = this.t.bind(this);
+    if (!c || [c.kwh, c.energy, c.filament].every((v) => v == null)) return "";
+    const money = (v) =>
+      `${Number(v).toLocaleString(this.it ? "it-IT" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${escape(c.currency)}`;
+    return `<p class="expenses">${j.meter_cost ? t("Meter samples", "Campioni del misuratore") : t("Estimate", "Stima")} · ${[
+      c.filament != null
+        ? `${t("Filament", "Filamento")} ${money(c.filament)}`
+        : "",
+      c.kwh != null ? `${Number(c.kwh).toFixed(3)} kWh` : "",
+      c.energy != null ? `${t("Energy", "Energia")} ${money(c.energy)}` : "",
+      c.total != null ? `<b>${t("Total", "Totale")} ${money(c.total)}</b>` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ")}</p>`;
+  }
+  timeline(j) {
+    if (!j) return "";
+    const t = this.t.bind(this);
+    return `<div class="timeline">${[
+      [t("Preparation", "Preparazione"), j.start],
+      [
+        t("Planned print", "Stampa prevista"),
+        j.not_before || j.estimated_end - j.minutes * 60,
+      ],
+      [t("Estimated finish", "Fine stimata"), j.estimated_end],
+    ]
+      .map(
+        ([name, value]) =>
+          `<div><em>${name}</em><b>${this.timing(value)}</b></div>`,
+      )
+      .join("")}</div>
+ <p>${t("Times are approximate and include five minutes for connection.", "Orari indicativi con cinque minuti per la connessione.")}</p>
+ ${j.preset ? `<p>ACE · ${number(j.preset.temperature)} °C · ${t("preset", "preset")} ${duration(j.preset.minutes)} · ${t("reserve", "margine")} ${duration(j.preset.minutes - j.minutes - j.heat / 60)}</p>` : ""}
+ ${this.expenses(j)}`;
+  }
+  jobs() {
+    const t = this.t.bind(this),
+      queued = this.queue || [],
+      history = this.history || [];
+    return `<div class="line"><h4 class="grow">${t("Queue", "Coda")} · ${queued.length}/25</h4>${this.button("refresh", t("Refresh", "Aggiorna"), "link")}</div>
+ <p>${t("Queued jobs wait until you clear the bed, review and confirm.", "I lavori in coda attendono che tu liberi il piatto, riveda i dati e confermi.")}</p>
+ ${queued.map((j) => this.jobRow(j, true)).join("")}
+ <h4>${t("History", "Storico")} · ${history.length}</h4>${history.length ? history.map((j) => this.jobRow(j, false)).join("") : `<p>${t("No past reservations.", "Nessuna prenotazione passata.")}</p>`}`;
+  }
+  jobRow(j, queued) {
+    const t = this.t.bind(this),
+      canLoad = this.files.some((f) => f.id === j.file_id);
+    return `<section class="reservation">
+ <strong>${escape(j.name)}</strong>
+ <p>${queued ? (j.mode === "now" ? t("When released", "Alla conferma") : t("Preparation", "Preparazione") + " · " + this.timing(j.start)) : this.l(j.phase) + " · " + this.timing(j.changed)}
+ · ${duration(j.minutes)}${j.slot ? ` · ACE ${number(j.slot)}` : ""}</p>
+ ${j.reason ? `<p class="error">${escape(j.reason)}</p>` : ""}
+ ${this.expenses(j)}
+ <div class="line">
+ ${canLoad ? this.button("load-job", queued ? t("Review", "Rivedi") : t("Use settings", "Riusa impostazioni"), "outline", j.id) : `<em>${t("File removed", "File eliminato")}</em>`}
+ ${queued ? this.button("cancel", t("Remove from queue", "Togli dalla coda"), "link danger", j.id) : ""}</div></section>`;
   }
   header() {
     const a = this.a,
@@ -185,7 +424,7 @@ class PrintViews extends HTMLElement {
       ...(c.power_meter ? [["bolt", t("Power", "Potenza"), v.watts, "W"]] : []),
     ];
     return `<header><span class="logo">${logo}</span><div class="grow"><small>ANYCUBIC</small><h2>${escape(this.config.title || a.printer_name)}</h2></div>
-      ${c.camera ? this.button("camera", icon("camera") + `<span class="sr">Camera</span>`) : ""}
+      ${this.hasCloud || this.external ? this.button("camera", icon("camera") + `<span class="sr">Camera</span>`) : ""}
       <span class="chip ${online ? "green" : ""}"><i></i>${online ? (v.busy ? t("Busy", "Occupata") : t("Online", "In linea")) : v.plug_state === "off" ? t("Off", "Spenta") : "Offline"}</span></header>
       <section class="metrics">${metrics.map(([k, label, n, u]) => `<div>${icon(k)}<span>${label}</span><b>${number(online || k === "bolt" ? n : null)} <em>${u}</em></b></div>`).join("")}</section>`;
   }
@@ -216,7 +455,7 @@ class PrintViews extends HTMLElement {
         (
           f,
         ) => `<div class="line row">${this.button("select", `${icon("file")}<span class="grow">${escape(f.name)}<em>${escape(f.material)} · ${duration(f.minutes)} · ${(f.size / 1e6).toFixed(1)} MB</em></span>${this.file === f ? icon("check") : ""}`, "filebtn grow", f.id)}
-    ${this.button("remove", icon("remove") + `<span class="sr">${this.t("Delete", "Elimina")}</span>`, "danger", f.id, active(this.a.job) && this.a.job.file_id === f.id)}</div>`,
+    ${this.button("remove", icon("remove") + `<span class="sr">${this.t("Delete", "Elimina")}</span>`, "danger", f.id, (active(this.a.job) && this.a.job.file_id === f.id) || this.queue?.some((j) => j.file_id === f.id))}</div>`,
       )
       .join("")}`;
   }
@@ -227,7 +466,7 @@ class PrintViews extends HTMLElement {
      ${[...flags, ...(this.a.caps.plug ? ["power_off"] : [])].map((k) => `<label class="line"><input type="checkbox" data-field="${k}" ${d[k] ? "checked" : ""}>${this.l(k)}</label>`).join("")}
      ${this.a.caps.plug ? `<p>¹ ${t("Only if powered on by this job.", "Solo se accesa da questa prenotazione.")}</p>` : ""}
      <label>${t("Print estimate (minutes)", "Stima stampa (minuti)")}<input type="number" min="1" max="10080" data-field="minutes" value="${d.minutes || this.file.minutes || ""}"></label>
-     </div></details>`;
+     ${this.a.caps.planning >= 2 ? this.costInputs() : ""}</div></details>`;
   }
   slots() {
     const t = this.t.bind(this),
@@ -247,7 +486,9 @@ class PrintViews extends HTMLElement {
                  i,
                );
              })
-             .join("")}</div>${connected(this.a.live) ? "" : `<p>${t("Last known slots. Verify filament before printing.", "Ultimi dati degli slot. Verifica le bobine prima di stampare.")}</p>`}`
+             .join(
+               "",
+             )}</div>${connected(this.a.live) ? "" : `<p>${t("Last known slots. Verify filament before printing.", "Ultimi dati degli slot. Verifica le bobine prima di stampare.")}</p>`}`
          : ""
      }`;
   }
@@ -261,25 +502,28 @@ class PrintViews extends HTMLElement {
      <div class="line"><h4 class="grow">${t("Selected file", "File selezionato")}</h4>${this.button("tab", t("Change", "Cambia"), "link", "library")}</div>
      ${this.renderFilePreview(f)}<div class="feed">${this.slots()}</div></div>
      <div><h4>${t("Start", "Avvio")}</h4>
-     <div class="modes">${(c.plug ? ["now", "power", "print"] : ["now", "print"]).map((k) => this.button("mode", this.l(k), d.mode === k ? "selected" : "", k)).join("")}</div>
+     <div class="modes">${["now", ...(c.plug ? ["power"] : []), "print", ...(c.planning >= 2 ? ["finish"] : [])].map((k) => this.button("mode", this.l(k), d.mode === k ? "selected" : "", k)).join("")}</div>
      ${d.mode !== "now" ? `<label>${t("Date and time", "Data e ora")} · ${escape(this.a.zone)}<input data-field="at" type="datetime-local" value="${escape(d.at)}"></label>` : ""}
      ${
        c.ace
          ? `<label>${t("ACE pre-drying (min)", "Preasciugatura ACE (min)")}<span class="right">${this.temp ? escape(this.temp) + " °C" : t("Not configured", "Da configurare")}</span>
-     <input data-field="heat" type="number" min="0" max="1440" step="1" value="${d.heat}" ${this.temp ? "" : "disabled"}></label>
-     <p>${d.heat ? t("Drying continues during printing.", "L’asciugatura prosegue durante la stampa.") : t("0 disables drying.", "Con 0 l’asciugatura è disattivata.")}</p>`
+     <input data-field="heat" type="number" min="0" max="1440" step="1" value="${d.heat}" ${this.temp && !d.dry_by_material ? "" : "disabled"}></label>
+     <p>${d.heat ? t("Drying continues during printing.", "L’asciugatura prosegue durante la stampa.") : t("0 disables drying.", "Con 0 l’asciugatura è disattivata.")}</p>
+     ${this.autoMinutes && this.temp ? `<label class="line"><input type="checkbox" data-field="dry_by_material" ${d.dry_by_material ? "checked" : ""}>${t("Use material profile", "Usa profilo materiale")} · ${duration(this.autoMinutes)}</label>` : ""}
+     ${connected(this.a.live) && this.a.live.humidity != null ? `<p>${t("ACE humidity", "Umidità ACE")} · ${number(this.a.live.humidity)}%</p>` : ""}`
          : ""
      }
      ${this.options()}</div></div>
      ${!c.compatible ? `<p class="error">${t("Unsupported Anycubic Cloud version", "Versione Anycubic Cloud non supportata")} ${escape(c.cloud_version)}</p>` : ""}
-     ${active(this.a.job) ? this.button("tab", t("View active job", "Vedi lavoro attivo") + icon("arrow"), "primary wide", "activity") : this.button("review", t("Review print", "Rivedi stampa") + icon("arrow"), "primary wide", "", !c.compatible)}`;
+     ${c.planning >= 2 ? `<label class="line hold"><input type="checkbox" data-field="enqueue" ${active(this.a.job) ? "checked disabled" : d.enqueue ? "checked" : ""}>${t("Hold in queue for later confirmation", "Tieni in coda fino a nuova conferma")}</label>` : ""}
+     ${active(this.a.job) && !(c.planning >= 2) ? this.button("tab", t("View active job", "Vedi lavoro attivo") + icon("arrow"), "primary wide", "activity") : this.button("review", t("Review print", "Rivedi stampa") + icon("arrow"), "primary wide", "", !c.compatible)}`;
   }
   review() {
     const d = this.draft,
       t = this.t.bind(this),
       c = this.a.caps;
     return `<div class="line">${this.button("back", icon("back") + t("Edit", "Modifica"), "link")}<h3>${t("Check before sending", "Verifica prima dell’invio")}</h3></div>
-    ${this.renderFilePreview(this.file)}
+    ${this.renderFilePreview(this.file)} ${this.timeline(this.quote)}
     <div class="summary"><b>${escape(this.a.printer_name)} · ${this.l(d.mode)} ${d.mode === "now" ? "" : escape(d.at.replace("T", " ")) + " (" + escape(this.a.zone) + ")"}</b>
     <p>${duration(d.minutes || this.file.minutes)} · ${c.ace ? "ACE " + d.slot : t("External spool", "Bobina esterna")}${d.heat ? ` · ${this.temp} °C · ${duration(d.heat)} + ${t("printing", "stampa")}` : ""}</p>
     <p>${
@@ -290,13 +534,14 @@ class PrintViews extends HTMLElement {
     }</p>
     ${d.power_off ? t("Cool shutdown if switched on by this job.", "Spegnimento a freddo se accesa dalla prenotazione.") : ""}
     ${d.mode === "print" ? `<p>${t("Preparation starts 5 min plus pre-drying before this time. The print may start later.", "La preparazione anticipa di 5 minuti più la preasciugatura. La stampa può iniziare più tardi.")}</p>` : ""}</div>
-    <label class="consent"><input type="checkbox" data-field="confirmed">${t("I verified the G-code, clear and clean bed, nozzle, filament type and quantity, ventilation and supervision.", "Ho verificato G-code, piatto libero e pulito, ugello, tipo e quantità di filamento, ventilazione e sorveglianza.")}</label>
-    ${this.button("confirm", d.mode === "now" ? t("Confirm and start", "Conferma e avvia") : t("Confirm booking", "Conferma prenotazione"), "primary wide", "", true)}`;
+    <label class="consent"><input type="checkbox" data-field="confirmed">${d.enqueue ? t("Save this plan in the queue. It cannot start until reviewed and released.", "Salva il piano in coda. La stampa resterà in attesa di una nuova conferma.") : t("I verified the G-code, clear and clean bed, nozzle, filament type and quantity, ventilation and supervision.", "Ho verificato G-code, piatto libero e pulito, ugello, tipo e quantità di filamento, ventilazione e sorveglianza.")}</label>
+    ${this.button("confirm", d.enqueue ? t("Save to queue", "Salva in coda") : d.mode === "now" ? t("Confirm and start", "Conferma e avvia") : t("Confirm booking", "Conferma prenotazione"), "primary wide", "", true)}`;
   }
   activity() {
     const t = this.t.bind(this),
       j = this.a.job,
       v = this.a.live;
+    if (this.a.caps.planning >= 2 && !active(j)) return this.jobs();
     if (!j) return `<p>${t("No jobs yet.", "Nessun lavoro registrato.")}</p>`;
     const fmt = (n) =>
       new Date(n * 1000).toLocaleString(this.it ? "it-IT" : "en-GB", {
@@ -310,7 +555,7 @@ class PrintViews extends HTMLElement {
     <p>${duration(j.minutes)} · ${j.slot ? "ACE " + number(j.slot) : t("External spool", "Bobina esterna")}${j.heat ? " · " + duration(Math.round(j.heat / 60)) + " + " + t("printing", "stampa") : ""}</p>
     ${j.phase === "monitoring" && v.progress != null ? `<progress max="100" value="${number(v.progress)}"></progress> ${number(v.progress)}%` : ""}
     ${j.reason ? `<p class="error">${escape(j.reason)}</p>` : ""}
-    ${j.phase === "scheduled" ? this.button("cancel", t("Cancel booking", "Annulla prenotazione"), "outline danger wide", j.id) : ""}`;
+    ${this.expenses(j)}${j.phase === "scheduled" ? this.button("cancel", t("Cancel booking", "Annulla prenotazione"), "outline danger wide", j.id) : ""}${this.a.caps.planning >= 2 ? this.jobs() : ""}`;
   }
 }
 
@@ -326,6 +571,11 @@ class PrintCard extends PrintViews {
           },
         },
         { name: "title", selector: { text: {} } },
+        {
+          name: "external_camera",
+          selector: { entity: { filter: { domain: "camera" } } },
+        },
+        { name: "hide_cloud_camera", selector: { boolean: {} } },
       ],
     };
   }
@@ -347,6 +597,8 @@ class PrintCard extends PrintViews {
     super();
     this.files = [];
     this.attachShadow({ mode: "open" });
+    this.bodyNode = document.createElement("div");
+    this.shadowRoot.append(this.bodyNode);
     this.shadowRoot.addEventListener("click", (ev) => {
       const button = ev.target.closest("button");
       if (button?.dataset.action === "stop-wait") {
@@ -360,7 +612,7 @@ class PrintCard extends PrintViews {
         this.pending?.abort(reason);
         return;
       }
-      if (button && !button.disabled && !this.busy)
+      if (button?.dataset.action && !button.disabled && !this.busy)
         this.action(button.dataset.action, button.dataset.value);
     });
     this.shadowRoot.addEventListener("input", (ev) => {
@@ -379,6 +631,10 @@ class PrintCard extends PrintViews {
             : el.type === "number"
               ? el.valueAsNumber
               : el.value;
+        if (k === "dry_by_material") {
+          this.draft.heat = el.checked ? this.autoMinutes : 0;
+          this.render();
+        }
         if (flags.includes(k))
           this.shadowRoot.querySelector("summary strong").textContent =
             flags.filter((f) => this.draft[f]).length + "/5";
@@ -407,6 +663,7 @@ class PrintCard extends PrintViews {
     );
   }
   setConfig(config) {
+    this.viewer?.stop();
     this.config = { ...config };
     this.previous = null;
     this.sync();
@@ -419,6 +676,7 @@ class PrintCard extends PrintViews {
     this.sync();
   }
   disconnectedCallback() {
+    this.viewer?.stop();
     this.previous = null;
     this.generation = (this.generation || 0) + 1;
     this.pending?.abort();
@@ -432,13 +690,23 @@ class PrintCard extends PrintViews {
     if (
       this.previous === state &&
       this.it === it &&
-      this.uid === this.h.user?.id
+      this.uid === this.h.user?.id &&
+      this.admin === this.h.user?.is_admin
     )
       return;
     const reset =
       !this.previous ||
       !compatibleEntity(this.previous) ||
-      this.uid !== this.h.user?.id;
+      this.uid !== this.h.user?.id ||
+      this.admin !== this.h.user?.is_admin;
+    this.admin = this.h.user?.is_admin;
+    if (
+      reset ||
+      !compatibleEntity(state) ||
+      !this.admin ||
+      !connected(state.attributes.live)
+    )
+      this.viewer?.stop();
     this.previous = state;
     this.it = it;
     this.uid = this.h.user?.id;
@@ -454,11 +722,14 @@ class PrintCard extends PrintViews {
       return this.render();
     }
     if (reset) {
+      this.queue = [];
+      this.history = [];
+      this.quote = null;
       this.generation = (this.generation || 0) + 1;
       this.pending?.abort();
       this.a = state.attributes;
       this.files = [];
-      this.draft = blank();
+      this.draft = blank(this.a?.caps);
       this.fileId = null;
       this.details = false;
       this.page = active(this.a.job) ? "activity" : "plan";
@@ -469,11 +740,13 @@ class PrintCard extends PrintViews {
     const changed =
       JSON.stringify(state.attributes.caps) !== JSON.stringify(this.a.caps);
     const jobChanged = state.attributes.job?.changed !== this.a.job?.changed;
+    const updated = state.attributes.revision !== this.a.revision;
     this.a = state.attributes;
+    if (updated && this.page === "activity") return this.action("refresh");
     if (changed || jobChanged) {
       if (this.page === "review") this.page = "plan";
       if (changed) {
-        this.draft = blank();
+        this.draft = blank(this.a?.caps);
         this.details = false;
       }
       return this.render();
@@ -520,6 +793,7 @@ class PrintCard extends PrintViews {
       ),
       check: t("Checking the saved file…", "Verifica del file salvato…"),
       status: t("Reading the library…", "Lettura dell’archivio…"),
+      preview: t("Calculating the schedule…", "Calcolo della pianificazione…"),
       schedule: t("Sending the booking…", "Invio della prenotazione…"),
       cancel: t("Cancelling the booking…", "Annullamento della prenotazione…"),
       remove: t("Removing the file…", "Rimozione del file…"),
@@ -637,9 +911,36 @@ class PrintCard extends PrintViews {
   }
   select(id) {
     this.fileId = id;
-    this.draft = blank();
+    this.draft = blank(this.a?.caps);
     this.page = "plan";
     this.details = false;
+  }
+  openExternal() {
+    if (!this.external) return;
+    this.dispatchEvent(
+      new CustomEvent("hass-more-info", {
+        bubbles: true,
+        composed: true,
+        detail: { entityId: this.external },
+      }),
+    );
+  }
+  loadJob(id) {
+    const queued = this.queue?.find((j) => j.id === id);
+    const j = queued || this.history?.find((j) => j.id === id);
+    if (!j || !this.files.some((f) => f.id === j.file_id))
+      throw Error(this.t("Refresh the library.", "Aggiorna l’archivio."));
+    this.select(j.file_id);
+    Object.assign(this.draft, j.options, j.rates, {
+      mode: queued ? j.mode : "now",
+      at: queued ? j.at || "" : "",
+      heat: this.a.caps.ace ? j.heat / 60 : 0,
+      slot: j.slot || 0,
+      minutes: j.minutes,
+      power_off: !!(j.power_off && this.a.caps.plug),
+      queued_id: queued ? j.id : "",
+      enqueue: active(this.a.job),
+    });
   }
   validate() {
     const d = this.draft,
@@ -691,21 +992,38 @@ class PrintCard extends PrintViews {
     this.error = "";
     try {
       if (k === "upload") return this.shadowRoot.getElementById("file").click();
-      if (k === "camera")
-        return this.dispatchEvent(
-          new CustomEvent("hass-more-info", {
-            bubbles: true,
-            composed: true,
-            detail: { entityId: this.a.caps.camera },
-          }),
-        );
-      if (k === "tab") this.page = v;
+      if (k === "camera") {
+        if (!this.hasCloud) return this.openExternal();
+        this.viewer?.stop();
+        this.viewer = new CameraDialog(this);
+        this.viewer.open();
+        return;
+      }
+      if (k === "load-job") this.loadJob(v);
+      if (k === "tab") {
+        this.page = v;
+        if (v === "activity" && this.a.caps.planning >= 2) k = "refresh";
+      }
       if (k === "back") this.page = "plan";
       if (k === "mode") this.draft.mode = v;
       if (k === "slot") this.draft.slot = Number(v);
       if (k === "select") this.select(v);
       if (k === "review") {
         this.validate();
+        this.quote = null;
+        if (this.a.caps.planning >= 2) {
+          if (active(this.a.job)) this.draft.enqueue = true;
+          const { plan } = await call(
+            "preview",
+            payload(this.draft, this.file, this.a.caps),
+          );
+          if (gen !== this.generation) return;
+          if (!plan)
+            throw Error(
+              this.t("Preview unavailable.", "Anteprima non disponibile."),
+            );
+          this.quote = plan;
+        }
         this.page = "review";
       }
       if (k === "import") {
@@ -751,10 +1069,13 @@ class PrintCard extends PrintViews {
           this.page = "activity";
           this.a = { ...this.a, job: reply.job };
         }
-        const { files, ...a } = await call("status");
+        const { files, queue = [], history = [], ...a } = await call("status");
         if (gen !== this.generation) return;
         this.files = files;
+        this.queue = queue;
+        this.history = history;
         this.a = a;
+        if (k === "confirm" || k === "cancel") this.draft = blank(a.caps);
         if (!files.some((f) => f.id === selected)) {
           const page = this.page;
           this.select(files[0]?.id);
@@ -812,7 +1133,7 @@ class PrintCard extends PrintViews {
     const stop = ["upload", "archive", "check", "status"].includes(this.busy)
       ? `<button class="link" type="button" data-action="stop-wait">${t("Stop waiting", "Interrompi attesa")}</button>`
       : "";
-    this.shadowRoot.innerHTML = `<style>${styles}</style><ha-card class="${this.h.themes?.darkMode ? "dark" : ""}">
+    this.bodyNode.innerHTML = `<style>${styles}</style><ha-card class="${this.h.themes?.darkMode ? "dark" : ""}">
     ${this.a ? `<div class="top">${this.header()}</div><nav>${nav}</nav>` : ""}
     <main aria-live="polite">${error}${this.busy ? `<p>${escape(this.progress)}</p>${stop}` : this.a ? this[this.page]() : ""}</main></ha-card>`;
   }

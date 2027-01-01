@@ -10,6 +10,11 @@ class PrintCard extends PrintViews {
           },
         },
         { name: "title", selector: { text: {} } },
+        {
+          name: "external_camera",
+          selector: { entity: { filter: { domain: "camera" } } },
+        },
+        { name: "hide_cloud_camera", selector: { boolean: {} } },
       ],
     };
   }
@@ -31,6 +36,8 @@ class PrintCard extends PrintViews {
     super();
     this.files = [];
     this.attachShadow({ mode: "open" });
+    this.bodyNode = document.createElement("div");
+    this.shadowRoot.append(this.bodyNode);
     this.shadowRoot.addEventListener("click", (ev) => {
       const button = ev.target.closest("button");
       if (button?.dataset.action === "stop-wait") {
@@ -44,7 +51,7 @@ class PrintCard extends PrintViews {
         this.pending?.abort(reason);
         return;
       }
-      if (button && !button.disabled && !this.busy)
+      if (button?.dataset.action && !button.disabled && !this.busy)
         this.action(button.dataset.action, button.dataset.value);
     });
     this.shadowRoot.addEventListener("input", (ev) => {
@@ -63,6 +70,10 @@ class PrintCard extends PrintViews {
             : el.type === "number"
               ? el.valueAsNumber
               : el.value;
+        if (k === "dry_by_material") {
+          this.draft.heat = el.checked ? this.autoMinutes : 0;
+          this.render();
+        }
         if (flags.includes(k))
           this.shadowRoot.querySelector("summary strong").textContent =
             flags.filter((f) => this.draft[f]).length + "/5";
@@ -91,6 +102,7 @@ class PrintCard extends PrintViews {
     );
   }
   setConfig(config) {
+    this.viewer?.stop();
     this.config = { ...config };
     this.previous = null;
     this.sync();
@@ -103,6 +115,7 @@ class PrintCard extends PrintViews {
     this.sync();
   }
   disconnectedCallback() {
+    this.viewer?.stop();
     this.previous = null;
     this.generation = (this.generation || 0) + 1;
     this.pending?.abort();
@@ -116,13 +129,23 @@ class PrintCard extends PrintViews {
     if (
       this.previous === state &&
       this.it === it &&
-      this.uid === this.h.user?.id
+      this.uid === this.h.user?.id &&
+      this.admin === this.h.user?.is_admin
     )
       return;
     const reset =
       !this.previous ||
       !compatibleEntity(this.previous) ||
-      this.uid !== this.h.user?.id;
+      this.uid !== this.h.user?.id ||
+      this.admin !== this.h.user?.is_admin;
+    this.admin = this.h.user?.is_admin;
+    if (
+      reset ||
+      !compatibleEntity(state) ||
+      !this.admin ||
+      !connected(state.attributes.live)
+    )
+      this.viewer?.stop();
     this.previous = state;
     this.it = it;
     this.uid = this.h.user?.id;
@@ -138,11 +161,14 @@ class PrintCard extends PrintViews {
       return this.render();
     }
     if (reset) {
+      this.queue = [];
+      this.history = [];
+      this.quote = null;
       this.generation = (this.generation || 0) + 1;
       this.pending?.abort();
       this.a = state.attributes;
       this.files = [];
-      this.draft = blank();
+      this.draft = blank(this.a?.caps);
       this.fileId = null;
       this.details = false;
       this.page = active(this.a.job) ? "activity" : "plan";
@@ -153,11 +179,13 @@ class PrintCard extends PrintViews {
     const changed =
       JSON.stringify(state.attributes.caps) !== JSON.stringify(this.a.caps);
     const jobChanged = state.attributes.job?.changed !== this.a.job?.changed;
+    const updated = state.attributes.revision !== this.a.revision;
     this.a = state.attributes;
+    if (updated && this.page === "activity") return this.action("refresh");
     if (changed || jobChanged) {
       if (this.page === "review") this.page = "plan";
       if (changed) {
-        this.draft = blank();
+        this.draft = blank(this.a?.caps);
         this.details = false;
       }
       return this.render();
@@ -204,6 +232,7 @@ class PrintCard extends PrintViews {
       ),
       check: t("Checking the saved file…", "Verifica del file salvato…"),
       status: t("Reading the library…", "Lettura dell’archivio…"),
+      preview: t("Calculating the schedule…", "Calcolo della pianificazione…"),
       schedule: t("Sending the booking…", "Invio della prenotazione…"),
       cancel: t("Cancelling the booking…", "Annullamento della prenotazione…"),
       remove: t("Removing the file…", "Rimozione del file…"),
@@ -321,9 +350,36 @@ class PrintCard extends PrintViews {
   }
   select(id) {
     this.fileId = id;
-    this.draft = blank();
+    this.draft = blank(this.a?.caps);
     this.page = "plan";
     this.details = false;
+  }
+  openExternal() {
+    if (!this.external) return;
+    this.dispatchEvent(
+      new CustomEvent("hass-more-info", {
+        bubbles: true,
+        composed: true,
+        detail: { entityId: this.external },
+      }),
+    );
+  }
+  loadJob(id) {
+    const queued = this.queue?.find((j) => j.id === id);
+    const j = queued || this.history?.find((j) => j.id === id);
+    if (!j || !this.files.some((f) => f.id === j.file_id))
+      throw Error(this.t("Refresh the library.", "Aggiorna l’archivio."));
+    this.select(j.file_id);
+    Object.assign(this.draft, j.options, j.rates, {
+      mode: queued ? j.mode : "now",
+      at: queued ? j.at || "" : "",
+      heat: this.a.caps.ace ? j.heat / 60 : 0,
+      slot: j.slot || 0,
+      minutes: j.minutes,
+      power_off: !!(j.power_off && this.a.caps.plug),
+      queued_id: queued ? j.id : "",
+      enqueue: active(this.a.job),
+    });
   }
   validate() {
     const d = this.draft,
@@ -375,21 +431,38 @@ class PrintCard extends PrintViews {
     this.error = "";
     try {
       if (k === "upload") return this.shadowRoot.getElementById("file").click();
-      if (k === "camera")
-        return this.dispatchEvent(
-          new CustomEvent("hass-more-info", {
-            bubbles: true,
-            composed: true,
-            detail: { entityId: this.a.caps.camera },
-          }),
-        );
-      if (k === "tab") this.page = v;
+      if (k === "camera") {
+        if (!this.hasCloud) return this.openExternal();
+        this.viewer?.stop();
+        this.viewer = new CameraDialog(this);
+        this.viewer.open();
+        return;
+      }
+      if (k === "load-job") this.loadJob(v);
+      if (k === "tab") {
+        this.page = v;
+        if (v === "activity" && this.a.caps.planning >= 2) k = "refresh";
+      }
       if (k === "back") this.page = "plan";
       if (k === "mode") this.draft.mode = v;
       if (k === "slot") this.draft.slot = Number(v);
       if (k === "select") this.select(v);
       if (k === "review") {
         this.validate();
+        this.quote = null;
+        if (this.a.caps.planning >= 2) {
+          if (active(this.a.job)) this.draft.enqueue = true;
+          const { plan } = await call(
+            "preview",
+            payload(this.draft, this.file, this.a.caps),
+          );
+          if (gen !== this.generation) return;
+          if (!plan)
+            throw Error(
+              this.t("Preview unavailable.", "Anteprima non disponibile."),
+            );
+          this.quote = plan;
+        }
         this.page = "review";
       }
       if (k === "import") {
@@ -435,10 +508,13 @@ class PrintCard extends PrintViews {
           this.page = "activity";
           this.a = { ...this.a, job: reply.job };
         }
-        const { files, ...a } = await call("status");
+        const { files, queue = [], history = [], ...a } = await call("status");
         if (gen !== this.generation) return;
         this.files = files;
+        this.queue = queue;
+        this.history = history;
         this.a = a;
+        if (k === "confirm" || k === "cancel") this.draft = blank(a.caps);
         if (!files.some((f) => f.id === selected)) {
           const page = this.page;
           this.select(files[0]?.id);
@@ -496,7 +572,7 @@ class PrintCard extends PrintViews {
     const stop = ["upload", "archive", "check", "status"].includes(this.busy)
       ? `<button class="link" type="button" data-action="stop-wait">${t("Stop waiting", "Interrompi attesa")}</button>`
       : "";
-    this.shadowRoot.innerHTML = `<style>${styles}</style><ha-card class="${this.h.themes?.darkMode ? "dark" : ""}">
+    this.bodyNode.innerHTML = `<style>${styles}</style><ha-card class="${this.h.themes?.darkMode ? "dark" : ""}">
     ${this.a ? `<div class="top">${this.header()}</div><nav>${nav}</nav>` : ""}
     <main aria-live="polite">${error}${this.busy ? `<p>${escape(this.progress)}</p>${stop}` : this.a ? this[this.page]() : ""}</main></ha-card>`;
   }
