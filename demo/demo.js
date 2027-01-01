@@ -1,11 +1,55 @@
 const $ = (id) => document.getElementById(id);
+const language = new URLSearchParams(location.search).get("lang");
+$("lang").value = ["it", "en"].includes(language)
+  ? language
+  : navigator.language.startsWith("it") || location.protocol === "file:"
+    ? "it"
+    : "en";
+function theme() {
+  const dark = document.body.classList.contains("dark");
+  $("theme").setAttribute("aria-pressed", String(dark));
+  $("theme").setAttribute(
+    "aria-label",
+    $("lang").value === "it" ? "Tema scuro" : "Dark mode",
+  );
+}
 function boot() {
   const full = $("device").value === "all",
     it = $("lang").value === "it";
   document.documentElement.lang = it ? "it" : "en";
-  $("notice").textContent = it
-    ? "Dati simulati in memoria. Nessun caricamento o comando reale."
-    : "Simulated in memory. No real uploads or commands.";
+  const t = (en, italian) => (it ? italian : en);
+  document.title =
+    "Anycubic Print Manager · " + t("Interactive demo", "Demo interattiva");
+  $("hint").textContent = t(
+    "Try scheduling a print with a sample file.",
+    "Prova a pianificare una stampa con un file di esempio.",
+  );
+  $("notice").textContent = t(
+    "Simulation only. Files stay in this browser. No printer connection.",
+    "Solo simulazione. I file restano nel browser. Nessun collegamento alla stampante.",
+  );
+  $("context").textContent = t(
+    "Changing the language or hardware resets the demo.",
+    "Cambiando lingua o configurazione la demo riparte.",
+  );
+  $("manager").textContent = t("Integration", "Integrazione");
+  $("cardLink").textContent = t("Dashboard card", "Scheda");
+  $("lang").setAttribute("aria-label", t("Language", "Lingua"));
+  $("reset").textContent = t("Reset", "Ricomincia");
+  $("device").setAttribute(
+    "aria-label",
+    t("Printer setup", "Configurazione stampante"),
+  );
+  $("device").options[0].textContent = t(
+    "Kobra S1 + ACE + Plug",
+    "Kobra S1 + ACE + Presa",
+  );
+  $("device").options[1].textContent = t(
+    "Kobra S1 · External spool",
+    "Kobra S1 · Bobina esterna",
+  );
+  $("stepper").hidden = true;
+  theme();
   const entity = "sensor.demo",
     card = document.createElement("anycubic-print-manager-card");
   const fixtures = [
@@ -131,7 +175,8 @@ function boot() {
     locale: { language: $("lang").value },
     themes: { darkMode: document.body.classList.contains("dark") },
     async fetchWithAuth(_, opts) {
-      upload = opts.body.get("file");
+      const { name, size } = opts.body.get("file");
+      upload = { name, size };
       return { ok: true, json: async () => ({ file_id: "demo" }) };
     },
     async callWS({ service, service_data: p }) {
@@ -151,11 +196,10 @@ function boot() {
         fixtures.unshift(file);
         return { response: { file } };
       }
-      if (service === "remove")
-        fixtures.splice(
-          fixtures.findIndex((f) => f.id === p.file_id),
-          1,
-        );
+      if (service === "remove") {
+        const index = fixtures.findIndex((f) => f.id === p.file_id);
+        if (index !== -1) fixtures.splice(index, 1);
+      }
       if (service === "schedule" || service === "preview") {
         const now = Date.now() / 1000;
         const time = p.mode === "now" ? now : Date.parse(p.at + "Z") / 1000;
@@ -186,7 +230,15 @@ function boot() {
           ...p,
           name: fixtures.find((f) => f.id === p.file_id).name,
           id: "demo" + id++,
-          options: { ...p },
+          options: Object.fromEntries(
+            [
+              "auto_leveling",
+              "ai_detect",
+              "flow_calibration",
+              "vibration_compensation",
+              "camera_timelapse",
+            ].map((key) => [key, p[key]]),
+          ),
           rates: {
             price_kg: p.price_kg,
             price_kwh: p.price_kwh,
@@ -209,32 +261,99 @@ function boot() {
           changed: now,
         };
         if (service === "preview") return { response: { plan } };
-        if (p.queued_id)
-          attributes.queue = attributes.queue.filter(
-            (j) => j.id !== p.queued_id,
-          );
-        if (p.enqueue) attributes.queue.push({ ...plan, phase: "queued" });
-        else attributes.job = plan;
+        const rest = attributes.queue.filter((j) => j.id !== p.queued_id);
+        if (p.enqueue) {
+          if (rest.length >= 25) throw Error(t("Queue full.", "Coda piena."));
+          if (
+            rest.some(
+              (j) =>
+                j.file_id === p.file_id && j.mode === p.mode && j.at === p.at,
+            )
+          )
+            throw Error(
+              t("This plan is already queued.", "Questo piano è già in coda."),
+            );
+          rest.push({ ...plan, phase: "queued" });
+        } else attributes.job = plan;
+        attributes.queue = rest.sort((a, b) => a.start - b.start);
+        updateStep();
       }
       if (service === "cancel") {
         const job =
-          attributes.queue.find((j) => j.id === p.job_id) || attributes.job;
+          attributes.queue.find((j) => j.id === p.job_id) ||
+          (attributes.job?.id === p.job_id &&
+          attributes.job.phase === "scheduled"
+            ? attributes.job
+            : null);
         if (job) {
           job.phase = "cancelled";
+          job.changed = Date.now() / 1000;
           attributes.history.unshift(job);
+          attributes.history.length = Math.min(100, attributes.history.length);
         }
         attributes.queue = attributes.queue.filter((j) => j !== job);
+        updateStep();
       }
       return { response: structuredClone({ ...attributes, files: fixtures }) };
     },
+  };
+  // Time advances only on a demo button click. No queue entry is auto-released.
+  function updateStep() {
+    if (!card.isConnected) return;
+    const phase = attributes.job?.phase;
+    const labels = {
+      scheduled: [
+        t("Simulation · Booked", "Simulazione · Prenotata"),
+        t("Simulate preparation", "Simula preparazione"),
+      ],
+      preparing: [
+        t("Simulation · Preparing", "Simulazione · Preparazione"),
+        t("Simulate printing", "Simula stampa"),
+      ],
+      monitoring: [
+        t("Simulation · Printing", "Simulazione · Stampa"),
+        t("Finish simulation", "Concludi simulazione"),
+      ],
+    }[phase];
+    $("stepper").hidden = !labels;
+    if (labels) {
+      $("simulation").textContent = labels[0];
+      $("step").textContent = labels[1];
+    }
+  }
+  $("step").onclick = async () => {
+    const j = attributes.job;
+    if (!j || card.busy) return;
+    const next = {
+      scheduled: "preparing",
+      preparing: "monitoring",
+      monitoring: "completed",
+    }[j.phase];
+    if (!next) return;
+    j.phase = next;
+    j.changed = Date.now() / 1000;
+    const printing = next === "monitoring",
+      done = next === "completed";
+    Object.assign(attributes.live, {
+      busy: printing,
+      progress: printing ? 62 : null,
+      watts: printing ? 145 : done ? 18 : 70,
+      nozzle_temp: printing ? 215 : 24,
+      bed_temp: printing ? 60 : 22,
+      ace_temp: j.heat && !done ? 45 : 26,
+    });
+    if (done) attributes.history = [j, ...attributes.history].slice(0, 100);
+    updateStep();
+    card.page = "activity";
+    await card.action("refresh");
   };
   // Never load the real camera player or a network resource in this fixture.
   card.action = new Proxy(card.action, {
     apply(fn, self, args) {
       if (args[0] === "camera") {
         self.error = it
-          ? "Video disattivato nella demo offline."
-          : "Video is disabled in this offline demo.";
+          ? "Il video in diretta è disattivato nella demo."
+          : "Live video is disabled in this demo.";
         return self.render();
       }
       return Reflect.apply(fn, self, args);
@@ -249,7 +368,12 @@ function boot() {
   // Let the mock archive read settle before filling the sample booking.
   setTimeout(() => {
     if (!card.isConnected || !card.file || !full) return;
-    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const today = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: attributes.zone,
+    }).format(new Date());
+    const tomorrow = new Date(Date.parse(today + "T00:00:00Z") + 86400000)
+      .toISOString()
+      .slice(0, 10);
     Object.assign(card.draft, {
       slot: 4,
       mode: "print",
@@ -261,7 +385,12 @@ function boot() {
 }
 $("theme").onclick = () => {
   document.body.classList.toggle("dark");
-  boot();
+  theme();
+  const card = $("mount").firstElementChild;
+  card.h.themes.darkMode = document.body.classList.contains("dark");
+  card.shadowRoot
+    .querySelector("ha-card")
+    ?.classList.toggle("dark", card.h.themes.darkMode);
 };
 $("lang").onchange = $("device").onchange = $("reset").onclick = boot;
 boot();
